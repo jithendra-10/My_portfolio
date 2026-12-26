@@ -1,4 +1,5 @@
 import type { Project } from "./projects";
+import tools from "./tools.json";
 
 type Entry = { title: string; place: string; dates?: string; note?: string; points?: string[]; /** Public page that proves it. */ href?: string };
 
@@ -126,7 +127,10 @@ export const usedElsewhere: Record<string, string> = {
 };
 
 /** Skills Jithendra has, with no project on this site to point to. Nothing may claim where they were used. */
-export const known = ["Java"];
+export const known = ["Java", ...tools.map((t) => t.name)];
+
+/** This group is shown as a shelf of logos on the home page. */
+export const aiTools = "AI coding tools";
 
 /** Every skill needs a project whose `stack` lists it, or an entry in `usedElsewhere` or `known`. */
 export const skillGroups = [
@@ -134,5 +138,6 @@ export const skillGroups = [
   { name: "AI", skills: ["MCP", "LangGraph", "Claude", "Gemini", "Gemini Nano", "Groq", "BGE-M3", "BM25"] },
   { name: "Backend and data", skills: ["PostgreSQL", "MySQL", "FastAPI", ".NET", "AWS Lambda", "DynamoDB", "S3", "Firebase"] },
   { name: "Frontend", skills: ["TypeScript", "Next.js", "React", "Angular", "Chrome extension"] },
+  { name: aiTools, skills: tools.map((t) => t.name) },
   { name: "Tools", skills: ["Azure DevOps", "Figma", "Semgrep"] },
 ];

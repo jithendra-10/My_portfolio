@@ -7,8 +7,9 @@ import { Device } from "@/components/device";
 import { Intro } from "@/components/intro";
 import { Squeeze } from "@/components/squeeze";
 import { Status } from "@/components/status";
+import { ToolShelf } from "@/components/tool-mark";
 import { Turnable } from "@/components/turnable";
-import { lookingFor, personal, skillGroups } from "@/content/cv";
+import { aiTools, lookingFor, personal, skillGroups } from "@/content/cv";
 import { otherWork, projects } from "@/content/projects";
 import { drawForm } from "@/lib/draw";
 import { aboutSchema, jsonLd } from "@/lib/schema";
@@ -162,9 +163,9 @@ export default function Home() {
               <div key={g.name} className="grid gap-x-24 gap-y-2 lg:grid-cols-[14rem_1fr]">
                 <dt className="text-muted lg:pt-1 lg:text-right">{g.name}</dt>
                 <dd>
-                  <ul className="narrow flex flex-wrap gap-x-7 gap-y-1 font-display text-[clamp(1.7rem,3.2vw,2.7rem)] leading-tight">
+                  {g.name === aiTools ? <ToolShelf /> : <ul className="narrow flex flex-wrap gap-x-7 gap-y-1 font-display text-[clamp(1.7rem,3.2vw,2.7rem)] leading-tight">
                     {g.skills.map((s) => <li key={s}>{s}</li>)}
-                  </ul>
+                  </ul>}
                 </dd>
               </div>
             ))}

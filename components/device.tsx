@@ -18,10 +18,10 @@ export function Device({ shot, sizes, open, above }: Props) {
     <div className="face">{picture}</div>
   );
   const caption = (
-    <figcaption className={`text-[16px] text-muted ${above ? `mb-5 ${above === "right" ? "lg:text-right" : ""}` : "mt-5"}`}>{shot.caption}</figcaption>
+    <figcaption className={`text-[16px] text-muted ${above ? `mb-16 lg:mb-5 lg:max-w-[48%] ${above === "right" ? "lg:ml-auto lg:text-right" : ""}` : "mt-5"}`}>{shot.caption}</figcaption>
   );
   return (
-    <figure className="device">
+    <figure className="device" data-caption={above}>
       {above && caption}
       <div className={shot.terminal ? "terminal" : "laptop"}>
         <div className="lid">

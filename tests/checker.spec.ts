@@ -177,3 +177,15 @@ test("the object coasts after a flick, but not with reduced motion", async ({ pa
   await page.waitForTimeout(300);
   expect(await angle()).toBe(still);
 });
+
+test("the AI coding tools stand up in 3D on their shelf, and are flat logos without it", async ({ page }) => {
+  await home(page);
+  await expect(scene(page)).toBeAttached();
+  const shelf = page.locator("[data-shelf]");
+  await expect(shelf.locator("li")).toHaveText(["Claude Code", "Codex", "Cursor", "Antigravity", "GitHub Copilot"]);
+  const flat = () => shelf.locator("svg").evaluateAll((all) => all.filter((s) => getComputedStyle(s).opacity === "1").length);
+  await shelf.scrollIntoViewIfNeeded();
+  await expect.poll(flat).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(flat).toBe(5);
+});
