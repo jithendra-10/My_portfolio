@@ -1,7 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "git": {
-    "deploymentEnabled": false
-  }
+  "ignoreCommand": "[ \"$VERCEL_PROJECT_ID\" != \"prj_eUTLxpqxBnYlhjLgBWBka3YmyNoB\" ]",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.jithendra.dev" }],
+      "destination": "https://jithendra.dev/:path*",
+      "permanent": true
+    }
+  ]
 }
