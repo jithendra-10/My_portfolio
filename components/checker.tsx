@@ -2,6 +2,7 @@
 
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { hasGraphics } from "@/lib/gl-canvas";
+import { afterIntro } from "@/lib/intro";
 import { useMotion } from "@/lib/motion";
 
 const Scene = lazy(() => import("./checker-scene"));
@@ -37,10 +38,13 @@ export function Checker() {
       if ("requestIdleCallback" in window) idle = requestIdleCallback(start, { timeout: 2000 });
       else timer = setTimeout(start, 300);
     };
-    if (document.readyState === "complete") wait();
-    else window.addEventListener("load", wait, { once: true });
+    let unhook = () => {};
+    const loaded = () => (unhook = afterIntro(wait));
+    if (document.readyState === "complete") loaded();
+    else window.addEventListener("load", loaded, { once: true });
     return () => {
-      window.removeEventListener("load", wait);
+      window.removeEventListener("load", loaded);
+      unhook();
       if (idle) cancelIdleCallback(idle);
       clearTimeout(timer);
     };

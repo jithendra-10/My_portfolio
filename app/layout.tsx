@@ -4,6 +4,7 @@ import { Footer, Header } from "@/components/chrome";
 import { Curtain } from "@/components/curtain";
 import { Opening } from "@/components/opening";
 import { shareCard, siteUrl } from "@/lib/site";
+import { introScript } from "@/lib/intro";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${anybody.variable} ${familjen.variable}`}>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeScript};${introScript}` }} />
         <a href="#main" className="button absolute left-4 top-4 z-10 -translate-y-32 focus:translate-y-0">
           Skip to content
         </a>

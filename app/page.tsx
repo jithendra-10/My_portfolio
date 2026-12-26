@@ -4,6 +4,7 @@ import { Backdrop } from "@/components/room";
 import { Blocks } from "@/components/blocks";
 import { Checker } from "@/components/checker";
 import { Device } from "@/components/device";
+import { Intro } from "@/components/intro";
 import { Squeeze } from "@/components/squeeze";
 import { Status } from "@/components/status";
 import { Turnable } from "@/components/turnable";
@@ -40,6 +41,7 @@ export default function Home() {
     <div className="relative isolate overflow-x-clip">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(aboutSchema)} />
       <Checker />
+      <Intro />
 
       {/* Nothing but the name. The header waits at the top of the next screen. */}
       <section data-room="wine" data-name-screen className="relative">

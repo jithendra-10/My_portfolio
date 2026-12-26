@@ -389,6 +389,48 @@
     scale: 1 calc(1 / var(--tall));
     transform-origin: bottom;
   }
+  /* The opening scene. Without its code, or with less motion, it is never shown. */
+  .intro {
+    --cube: min(14.5vw, 20vh);
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :root[data-intro] .intro {
+    display: block;
+  }
+  :root[data-intro="wait"] .intro {
+    background: var(--bg);
+  }
+  .intro svg:not(:first-child) {
+    position: absolute;
+    /* One block and its margin, at the scale of the cube it will join. */
+    width: calc(var(--cube) / 3.92 * var(--size) * 1.601);
+    height: calc(var(--cube) / 3.92 * var(--size) * 1.783);
+    translate: -50% -50%;
+  }
+  .intro canvas {
+    position: absolute;
+  }
+  :root[data-intro="play"] .intro svg,
+  :root[data-intro] .name-dot {
+    visibility: hidden;
+  }
+  .squeeze [data-letter] {
+    transform-origin: 50% 100%;
+  }
+  :root[data-intro="play"] [data-letter] {
+    scale: 1 0;
+  }
+  @media print {
+    :root .intro.intro {
+      display: none;
+    }
+  }
+
   /* On the home page the header sits at the top of the second screen. */
   :root:has([data-name-screen]) body > header {
     position: absolute;
@@ -597,19 +639,24 @@
     --tone: var(--block-base);
     overflow: visible;
   }
-  .blocks polygon {
+  .blocks polygon,
+  [class^="cube-"] {
     stroke-width: 0.02;
     stroke-linejoin: round;
   }
-  .blocks .top {
+  /* The second name of each is for a cube that is drawn once and copied: copies cannot see .blocks. */
+  .blocks .top,
+  .cube-top {
     fill: color-mix(in oklab, var(--tone), var(--lit) 28%);
     stroke: color-mix(in oklab, var(--tone), var(--lit) 28%);
   }
-  .blocks .x {
+  .blocks .x,
+  .cube-x {
     fill: var(--tone);
     stroke: var(--tone);
   }
-  .blocks .z {
+  .blocks .z,
+  .cube-z {
     fill: color-mix(in oklab, var(--tone), var(--shade) 24%);
     stroke: color-mix(in oklab, var(--tone), var(--shade) 24%);
   }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { home } from "./home";
 
 const scene = (page: Page) => page.locator("[data-checker][data-place]");
 const place = async (page: Page) => Number(await scene(page).getAttribute("data-place"));
@@ -6,7 +7,7 @@ const faded = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<SVGElement>("[data-stop] svg.blocks")].filter((s) => getComputedStyle(s).opacity !== "1").length);
 
 test("the blocks travel to every diagram in order, then close again", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   expect(await place(page)).toBe(0);
   expect(await faded(page)).toBe(9);
@@ -23,7 +24,7 @@ test("the blocks travel to every diagram in order, then close again", async ({ p
 test("the ends of the page are whole objects at every screen shape", async ({ browser }) => {
   for (const [width, height] of [[375, 667], [768, 1024], [1440, 700], [1440, 1600], [2560, 1300]]) {
     const page = await browser.newPage({ viewport: { width, height } });
-    await page.goto("/");
+    await home(page);
     await expect(scene(page)).toBeAttached();
     expect(await place(page), `${width}x${height} top`).toBe(0);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -33,7 +34,7 @@ test("the ends of the page are whole objects at every screen shape", async ({ br
 });
 
 test("a device asking for less motion brings back the still drawings, and 3D returns after", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -43,7 +44,7 @@ test("a device asking for less motion brings back the still drawings, and 3D ret
 });
 
 test("losing the graphics context brings back the still drawings", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   await page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -86,7 +87,7 @@ test("a failed 3D download leaves the still drawings", async ({ page }) => {
 test("3D survives leaving the page and coming back", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   await page.getByRole("link", { name: "How Tribunal works" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Tribunal" })).toBeVisible();
@@ -104,7 +105,7 @@ test("starting 3D never freezes the page for long", async ({ page }) => {
       for (const e of list.getEntries()) w.longest = Math.max(w.longest, e.duration);
     }).observe({ type: "longtask", buffered: true });
   });
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(400);
@@ -116,7 +117,7 @@ test("a slow device goes back to the still drawings", async ({ page }) => {
     window.requestAnimationFrame = (draw) => window.setTimeout(() => draw(performance.now()), 50);
     window.cancelAnimationFrame = (id) => window.clearTimeout(id);
   });
-  await page.goto("/");
+  await home(page);
   await expect(scene(page)).toBeAttached();
   await page.evaluate(() => {
     let y = 0;
@@ -129,7 +130,7 @@ test("a slow device goes back to the still drawings", async ({ page }) => {
 for (const width of [375, 1440])
   test(`the blocks have landed by the time you read about a project at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto("/");
+    await home(page);
     await expect(scene(page)).toBeAttached();
     const names = page.locator("article h3");
     for (let i = 0; i < 6; i++) {
@@ -141,10 +142,13 @@ for (const width of [375, 1440])
   });
 
 test("the object coasts after a flick, but not with reduced motion", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   const object = page.getByRole("slider", { name: "Turn the object" });
   const angle = async () => Number(await object.getAttribute("aria-valuenow"));
+  // Starting 3D keeps the page busy for a moment, and a flick needs a free one.
+  await expect(scene(page)).toBeAttached();
   await object.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1000);
   const flick = async () => {
     const box = (await object.boundingBox())!;
     await page.mouse.move(box.x + 300, box.y + 150);

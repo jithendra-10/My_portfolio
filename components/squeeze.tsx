@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { afterIntro } from "@/lib/intro";
 import { useMotion } from "@/lib/motion";
 
 const MIN = 50;
@@ -83,7 +84,7 @@ export function Squeeze({ word, dot }: { word: string; dot?: ReactNode }) {
     window.dispatchEvent(new Event(LETTERS_MOVE));
   }, []);
 
-  // Once the page has loaded, a wave runs through the word, as if a pointer had crossed it.
+  // Once the page has loaded and the opening scene is over, a wave runs through the word, as if a pointer had crossed it.
   useEffect(() => {
     if (!moving) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -92,10 +93,13 @@ export function Squeeze({ word, dot }: { word: string; dot?: ReactNode }) {
       for (let step = 0; step <= n; step++)
         timers.push(setTimeout(() => apply(step < n ? around(step + 0.5, n) : ramp(n)), 500 + step * 110));
     };
-    if (document.readyState === "complete") wave();
-    else window.addEventListener("load", wave, { once: true });
+    let unhook = () => {};
+    const loaded = () => (unhook = afterIntro(wave));
+    if (document.readyState === "complete") loaded();
+    else window.addEventListener("load", loaded, { once: true });
     return () => {
-      window.removeEventListener("load", wave);
+      window.removeEventListener("load", loaded);
+      unhook();
       timers.forEach(clearTimeout);
     };
   }, [apply, moving, word]);

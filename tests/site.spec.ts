@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { evidence, personal, skillGroups, usedElsewhere } from "../content/cv";
 import { otherWork, projects } from "../content/projects";
 import { fingerprint, FINGERPRINT_FILE } from "../scripts/fingerprint.mjs";
+import { home } from "./home";
 import { BLOCK_COUNT, getForm, type FormName } from "../lib/forms";
 
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
@@ -48,7 +49,7 @@ for (const width of [320, 375, 768, 1440])
 
 test("the site reads without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
-  await page.goto("/");
+  await home(page);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const p of projects) {
     await expect(page.getByRole("heading", { name: p.name })).toBeVisible();
@@ -57,7 +58,7 @@ test("the site reads without JavaScript", async ({ browser }) => {
 });
 
 test("the object turns by keyboard and by dragging", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   const object = page.getByRole("slider", { name: "Turn the object" });
   await object.focus();
   await page.keyboard.press("ArrowRight");
@@ -71,7 +72,7 @@ test("the object turns by keyboard and by dragging", async ({ page }) => {
 });
 
 test("the theme switch recolours the page, and is remembered", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   const look = () =>
     page.evaluate(() => ({
       bg: getComputedStyle(document.documentElement).backgroundColor,
@@ -118,7 +119,7 @@ test("a wall of blocks covers page changes, and is skipped with reduced motion",
 });
 
 test("the headline letters follow the pointer and always fill the same line", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   const word = page.locator(".squeeze").first();
   const widths = () => word.locator("[data-letter]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
   const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
@@ -137,7 +138,7 @@ test("unknown projects show the not-found page", async ({ page }) => {
 });
 
 test("the work page lists every project and leads to its case study", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Work" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "All the work" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "page");
@@ -194,7 +195,7 @@ test("every page has a share picture, and the address search engines should keep
   const map = await (await request.get("/sitemap.xml")).text();
   expect([...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname)).toEqual(expect.arrayContaining(pages));
   expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
-  await page.goto("/");
+  await home(page);
   const about = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(about["@graph"][1].mainEntity.name).toBe("Jithendra Gudidha");
   for (const p of projects) {
@@ -246,7 +247,7 @@ test("the header stays on one line on phones, so late fonts can't push the page 
 test("the first screen holds only the name, and it fits", async ({ page }) => {
   for (const [width, height] of [[320, 640], [375, 812], [768, 1024], [1440, 700], [1440, 900], [2560, 1300]]) {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await home(page);
     await page.evaluate(() => document.fonts.ready);
     const seen = await page.evaluate(() => {
       const texts = [...document.querySelectorAll("body :is(a, p, button, h1, h2, h3, header)")];
@@ -266,7 +267,7 @@ test("the first screen holds only the name, and it fits", async ({ page }) => {
 });
 
 test("every project shows a real screen that loads", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   await expect(page.locator("a[data-open] img")).toHaveCount(projects.length);
   for (const p of projects) {
     await page.goto(`/work/${p.slug}`);
@@ -288,7 +289,7 @@ for (const width of [375, 1440])
         for (const e of list.getEntries()) w.shift += (e as unknown as { value: number }).value;
       }).observe({ type: "layout-shift", buffered: true });
     });
-    await page.goto("/");
+    await home(page);
     await page.waitForTimeout(3000); // the opening wave
     expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.05);
     // Each letter starts where the one before it ends.
@@ -303,7 +304,7 @@ for (const width of [375, 1440])
   });
 
 test("the timeline is drawn as you read, and stays complete with reduced motion", async ({ page }) => {
-  await page.goto("/");
+  await home(page);
   const line = page.locator(".timeline-line");
   const drawn = () => line.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).d);
   expect(await drawn()).toBe(0);
@@ -317,7 +318,7 @@ test("the timeline is drawn as you read, and stays complete with reduced motion"
 for (const width of [375, 1440])
   test(`a project's screen opens into its page and closes back into the laptop at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto("/");
+    await home(page);
     await page.waitForLoadState("load");
     const link = page.locator("a[data-open=saans]");
     await link.evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -358,7 +359,7 @@ for (const width of [375, 1440])
 
 test("with reduced motion a project's screen is a plain link", async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await home(page);
   await page.locator("a[data-open=tribunal]").click();
   await expect(page).toHaveURL("/work/tribunal");
   await expect(page.locator(".opening")).toBeHidden();
