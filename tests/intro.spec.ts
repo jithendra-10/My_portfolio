@@ -65,7 +65,7 @@ test("no opening scene for less motion, section links, or a visitor coming back"
 
   await page.goto("/#work");
   await expect(intro(page)).toBeHidden();
-  await page.goto("/cv");
+  await page.goto("/resume");
   await page.getByRole("link", { name: "Jithendra", exact: true }).click();
   await expect(page.locator(".name-screen")).toBeVisible();
   await expect(intro(page)).toBeHidden();

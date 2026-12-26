@@ -10,7 +10,7 @@ import { BLOCK_COUNT, getForm, type FormName } from "../lib/forms";
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
 /** Words that must never reach the site. The list itself is private, so it is not in the repo. */
 const privateWords = existsSync(".private-words") ? readFileSync(".private-words", "utf8").split(/\s+/).filter(Boolean) : [];
-const pages = ["/", "/work", "/cv", ...projects.map((p) => `/work/${p.slug}`)];
+const pages = ["/", "/work", "/resume", ...projects.map((p) => `/work/${p.slug}`)];
 
 test("every form uses the same number of blocks", () => {
   for (const name of ["whole", "laptop", "envelope", ...projects.map((p) => p.slug)] as FormName[])
@@ -115,7 +115,7 @@ test("a wall of blocks covers page changes, and is skipped with reduced motion",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("link", { name: "Resume", exact: true }).click();
   expect(await page.locator(".curtain").count()).toBe(0);
-  await expect(page).toHaveURL("/cv");
+  await expect(page).toHaveURL("/resume");
 });
 
 test("the headline letters follow the pointer and always fill the same line", async ({ page }) => {
@@ -158,11 +158,11 @@ test("every skill on the CV says where it was used, and every stack item is on t
 });
 
 test("the CV shows each section and keeps private details off the site", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto("/resume");
   for (const title of ["Experience", "Projects", "Hackathons", "Skills", "Education", "Certificates"])
     await expect(page.locator("[data-details]").getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
   await expect(page.locator("[data-resume]").getByRole("link", { name: personal.email })).toHaveAttribute("href", `mailto:${personal.email}`);
-  for (const path of ["/", "/work", "/cv"]) {
+  for (const path of ["/", "/work", "/resume"]) {
     await page.goto(path);
     const html = await page.content();
     expect(html, path).not.toMatch(/\+91[-\s]?\d{3}|\b\d{5}[-\s]?\d{5}\b/);
@@ -172,7 +172,7 @@ test("the CV shows each section and keeps private details off the site", async (
 
 test("the CV prints on light paper without site controls, even in dark mode", async ({ browser }) => {
   const page = await browser.newPage({ colorScheme: "dark" });
-  await page.goto("/cv");
+  await page.goto("/resume");
   await page.evaluate(() => (document.documentElement.dataset.theme = "light"));
   await page.emulateMedia({ media: "print", colorScheme: "dark" });
   await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
@@ -224,13 +224,15 @@ test("AI agents can read the site as plain text", async ({ request }) => {
 
 test("the resume downloads, is one page, holds no phone number, and is up to date", async ({ page }) => {
   expect(readFileSync(FINGERPRINT_FILE, "utf8").trim(), "Run: npm run build, then npm run assets").toBe(fingerprint());
-  await page.goto("/cv");
+  await page.goto("/resume");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download resume" }).click()]);
   expect(file.suggestedFilename()).toBe("Jithendra-Gudidha-Resume.pdf");
   const pdf = readFileSync((await file.path())!, "latin1");
   // The file holds outside links only, never an address on this computer.
   expect(pdf).not.toContain("localhost");
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  await page.goto("/cv#skills");
+  await expect(page).toHaveURL("/resume#skills");
   const old = await page.request.get("/Jithendra-Gudidha-CV.pdf");
   expect(old.url()).toContain("Gudidha-Resume.pdf");
   await page.emulateMedia({ media: "print" });

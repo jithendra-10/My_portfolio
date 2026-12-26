@@ -74,7 +74,7 @@ export default function Home() {
             <p className="mt-5 max-w-[33rem] text-[20px] font-bold leading-normal text-accent lg:text-[22px]">{lookingFor}</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <a href="#work" className="button">See the work</a>
-              <Link href="/cv" className="link">Read my resume</Link>
+              <Link href="/resume" className="link">Read my resume</Link>
             </div>
           </div>
           <div data-stop="laptop" className="mx-auto w-full max-w-[20rem] max-lg:order-first md:max-w-[28rem] lg:max-w-[32rem]">
@@ -170,7 +170,7 @@ export default function Home() {
               </div>
             ))}
           </dl>
-          <p className="mt-10 lg:pl-[20rem]"><Link className="link" href="/cv#skills">See where I used them</Link></p>
+          <p className="mt-10 lg:pl-[20rem]"><Link className="link" href="/resume#skills">See where I used them</Link></p>
 
           <h2 className="narrow mt-24 text-[clamp(2.4rem,5vw,4.2rem)] lg:pl-[20rem]">Certificates</h2>
           <ul className="mt-10 grid gap-8">
@@ -232,7 +232,7 @@ export default function Home() {
               {personal.profiles.slice(0, 2).map((p) => (
                 <a key={p.href} className="link" href={p.href}>{p.label}</a>
               ))}
-              <Link className="link" href="/cv">Read my resume</Link>
+              <Link className="link" href="/resume">Read my resume</Link>
             </div>
           </div>
         </div>

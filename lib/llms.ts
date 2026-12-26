@@ -14,7 +14,7 @@ export const llmsShort = () =>
     projects.map((p) => link(p.name, `/work/${p.slug}`, `${p.summary} ${p.credit}.`)).join("\n"),
     "## About Jithendra",
     [
-      link("Resume", "/cv", "experience, hackathons, education, certificates and skills"),
+      link("Resume", "/resume", "experience, hackathons, education, certificates and skills"),
       link("One-page resume as a PDF", RESUME_FILE),
       link("All work", "/work", "every project with its status and who built it"),
       ...personal.profiles.map((p) => link(p.label, p.href)),

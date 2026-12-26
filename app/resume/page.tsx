@@ -8,7 +8,7 @@ import { RESUME_FILE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Resume",
-  alternates: { canonical: "/cv" },
+  alternates: { canonical: "/resume" },
   description: "Resume of Jithendra Gudidha, final-year AI student and former AI developer intern at ABB: experience, projects, skills and certificates.",
 };
 

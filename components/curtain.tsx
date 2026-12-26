@@ -13,7 +13,7 @@ const REVEAL = 620;
 function destination(path: string) {
   const project = projects.find((p) => path === `/work/${p.slug}`);
   if (project) return { room: project.slug, label: project.name };
-  return { room: "persimmon", label: { "/": "Jithendra", "/work": "Work", "/cv": "Resume" }[path] ?? "" };
+  return { room: "persimmon", label: { "/": "Jithendra", "/work": "Work", "/resume": "Resume" }[path] ?? "" };
 }
 
 type Trip = { from: string; covered: boolean; room: string; label: string };

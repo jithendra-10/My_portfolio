@@ -12,7 +12,7 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1.5 text-[13px] min-[360px]:gap-2.5 min-[360px]:text-[15px] min-[400px]:gap-3 min-[400px]:text-[16px] sm:gap-5 sm:text-[18px]">
           <NavLink href="/work">Work</NavLink>
-          <NavLink href="/cv">Resume</NavLink>
+          <NavLink href="/resume">Resume</NavLink>
           <Link href="/#contact" className="nav-link">Contact</Link>
           <ThemeSwitch />
         </nav>

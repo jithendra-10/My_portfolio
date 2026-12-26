@@ -80,7 +80,7 @@ try {
     await page.screenshot({ path: `public/share/${slug}.png` });
   }
 
-  await page.goto(`${base}/cv`);
+  await page.goto(`${base}/resume`);
   // Links inside the site would point at this computer, so the file keeps only the outside ones.
   await page.$$eval("main a[href^='/']", (all) => all.forEach((a) => a.removeAttribute("href")));
   await page.pdf({ path: "public/Jithendra-Gudidha-Resume.pdf", preferCSSPageSize: true, tagged: true });
