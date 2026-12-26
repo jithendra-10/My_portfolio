@@ -5,6 +5,8 @@ export const WIDE = "(min-width: 64rem)";
 export type FormStop = {
   name: FormName;
   svg: SVGSVGElement;
+  /** A line of text beside the drawing, in the way of the blocks. */
+  note: HTMLElement | null;
   /** Centre of the drawing on the page. */
   x: number;
   y: number;
@@ -25,7 +27,7 @@ export function measureRoute(host: HTMLElement): Route {
     const svg = el.querySelector<SVGSVGElement>("svg.blocks");
     if (!svg) continue;
     const row = (el.closest("[data-room]") ?? el).getBoundingClientRect().top - base.top;
-    const stop = { name: el.dataset.stop as FormName, svg, x: 0, y: 0, originX: 0, originY: 0, scale: 0, row };
+    const stop = { name: el.dataset.stop as FormName, svg, note: el.querySelector<HTMLElement>("[data-note]"), x: 0, y: 0, originX: 0, originY: 0, scale: 0, row };
     if (locate(stop, base)) stops.push(stop);
   }
   return { stops, wide: window.matchMedia(WIDE).matches };

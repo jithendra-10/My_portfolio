@@ -39,13 +39,19 @@ for (const [how, act] of [
   });
 
 test("skipping before the scene has started still brings in 3D", async ({ page }) => {
-  await page.goto("/", { waitUntil: "commit" });
-  await page.waitForFunction(() => document.documentElement.dataset.intro === "wait");
   // Straight after the 3D has asked to be told, and before the scene has had a quiet moment to start.
-  await page.evaluate(() => {
+  // Set up before the page loads: once it has loaded, it is too late to listen for that.
+  await page.addInitScript(() => {
     window.requestIdleCallback = (run) => window.setTimeout(() => run({ didTimeout: false, timeRemaining: () => 9 }), 400);
-    window.addEventListener("load", () => setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown")), 50));
+    window.addEventListener("load", () =>
+      setTimeout(() => {
+        (window as unknown as { skippedAt?: string }).skippedAt = document.documentElement.dataset.intro;
+        window.dispatchEvent(new KeyboardEvent("keydown"));
+      }, 50),
+    );
   });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { skippedAt?: string }).skippedAt)).toBe("wait");
   await expect(page.locator("[data-checker][data-place]")).toBeAttached();
   expect(await standing(page)).toBe(true);
 });

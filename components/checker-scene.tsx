@@ -270,7 +270,10 @@ function Pieces({ onFail }: { onFail: () => void }) {
       window.removeEventListener(LETTERS_MOVE, lettersMove);
       window.removeEventListener(THEME_CHANGE, repaint);
       canvas.removeEventListener("webglcontextlost", lost);
-      world.current?.route.stops.forEach((s) => s.svg.style.removeProperty("opacity"));
+      world.current?.route.stops.forEach((s) => {
+        s.svg.style.removeProperty("opacity");
+        s.note?.style.removeProperty("opacity");
+      });
       world.current = null;
     };
   }, [gl, invalidate, onFail]);
@@ -378,6 +381,10 @@ function Pieces({ onFail }: { onFail: () => void }) {
       const here = i === from ? 1 - clamp(trip * 3) : i === from + 1 ? clamp(trip * 3 - 2) : 0;
       const opacity = (GHOST * (1 - here)).toFixed(3);
       if (stop.svg.style.opacity !== opacity) stop.svg.style.opacity = opacity;
+      if (!stop.note) return;
+      // Gone before the first block reaches it, back when the last one has landed.
+      const beside = (1 - clamp(Math.abs(w.place - i) * 25)).toFixed(3);
+      if (stop.note.style.opacity !== beside) stop.note.style.opacity = beside;
     });
     box.dataset.place = w.place.toFixed(3);
 

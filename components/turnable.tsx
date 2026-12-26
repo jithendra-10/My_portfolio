@@ -75,7 +75,8 @@ export function Turnable() {
       >
         <Blocks drawing={draw(blocks, yaw, PITCH, 5.4)} className="h-auto w-full" />
       </div>
-      <p className="mx-auto w-fit bg-bg px-3 py-1 text-center text-[16px] text-muted">Drag to turn. Each bright block is a project.</p>
+      {/* The 3D scene hides this while the blocks are away: they fly through here. */}
+      <p data-note className="py-1 text-center text-[16px] text-muted">Drag to turn. Each bright block is a project.</p>
     </div>
   );
 }

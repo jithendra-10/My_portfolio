@@ -106,7 +106,7 @@ export default function CV() {
       <section id="skills" className={section}>
         <h2 className={h2}>Skills</h2>
         <div>
-          <p className="text-muted print:hidden">Each skill is listed with where I used it.</p>
+          <p className="text-muted print:hidden">Most skills are listed with where I used them.</p>
           <div className="mt-6 grid gap-8 md:grid-cols-2 print:mt-0 print:grid-cols-1 print:gap-1">
             {skillGroups.map((g) => (
               <div key={g.name} className="break-inside-avoid print:flex print:gap-2">
@@ -116,7 +116,7 @@ export default function CV() {
                     <li key={skill} className="print:inline print:after:content-[',_'] print:last:after:content-['']">
                       {skill}
                       <span className="text-[16px] text-muted print:hidden">
-                        : {usedIn(skill)}
+                        {usedIn(skill) && `: ${usedIn(skill)}`}
                       </span>
                     </li>
                   ))}

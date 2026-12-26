@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project, Shot } from "@/content/projects";
 
-type Props = { shot: Shot; sizes: string; open?: Project };
+type Props = { shot: Shot; sizes: string; open?: Project; /** Puts the caption above, at this end: the 3D blocks fly past below and on the other side. */ above?: "left" | "right" };
 
 /** A real screen in a laptop, or in a terminal window for a tool with no app. With `open`, a click grows it into the project's page. */
-export function Device({ shot, sizes, open }: Props) {
+export function Device({ shot, sizes, open, above }: Props) {
   const picture = (
     <Image src={shot.src} alt={shot.alt} width={1600} height={1000} sizes={sizes} className="aspect-[8/5] h-auto w-full object-cover object-top" />
   );
@@ -17,8 +17,12 @@ export function Device({ shot, sizes, open }: Props) {
   ) : (
     <div className="face">{picture}</div>
   );
+  const caption = (
+    <figcaption className={`text-[16px] text-muted ${above ? `mb-5 ${above === "right" ? "lg:text-right" : ""}` : "mt-5"}`}>{shot.caption}</figcaption>
+  );
   return (
     <figure className="device">
+      {above && caption}
       <div className={shot.terminal ? "terminal" : "laptop"}>
         <div className="lid">
           {shot.terminal && (
@@ -30,7 +34,7 @@ export function Device({ shot, sizes, open }: Props) {
           {face}
         </div>
       </div>
-      <figcaption className="mt-5 w-fit bg-bg text-[16px] text-muted">{shot.caption}</figcaption>
+      {!above && caption}
     </figure>
   );
 }

@@ -438,6 +438,27 @@
     top: 100svh;
     z-index: 5;
   }
+  /* Past its place, the header follows as a bar: there while the page moves, gone when it rests. */
+  :root body > header[data-bar] {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    color: var(--text);
+    translate: 0 -101%;
+  }
+  :root:has([data-name-screen]) body > header[data-bar] {
+    position: fixed;
+  }
+  :root body > header[data-bar]:is([data-bar="shown"], :hover, :has(:focus-visible)) {
+    translate: 0;
+  }
+  :root body > header:is([data-bar="shown"], [data-bar="hidden"]) {
+    transition:
+      translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 200ms,
+      color 200ms;
+  }
 
   /* A project's screen in a laptop. The lid stands up from its hinge as you reach it. */
   .device {

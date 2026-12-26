@@ -21,6 +21,18 @@ test("the blocks travel to every diagram in order, then close again", async ({ p
   await expect.poll(() => place(page)).toBe(0);
 });
 
+test("the line under the object is there only while the object is", async ({ page }) => {
+  await home(page);
+  await expect(scene(page)).toBeAttached();
+  const note = page.locator("[data-note]");
+  const opacity = () => note.evaluate((e) => Number(getComputedStyle(e).opacity));
+  await expect.poll(opacity).toBe(0);
+  await page.locator("[data-stop=laptop]").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await expect.poll(opacity).toBe(1);
+  await page.locator("[data-stop=twiggy-genie]").evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await expect.poll(opacity).toBe(0);
+});
+
 test("the ends of the page are whole objects at every screen shape", async ({ browser }) => {
   for (const [width, height] of [[375, 667], [768, 1024], [1440, 700], [1440, 1600], [2560, 1300]]) {
     const page = await browser.newPage({ viewport: { width, height } });

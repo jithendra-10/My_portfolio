@@ -25,7 +25,7 @@ try {
     await page.goto(slug === "home" ? base : `${base}/work/${slug}`);
     await page.evaluate((home) => {
       const text = (s) => document.querySelector(s).textContent;
-      const drawing = document.querySelector("main svg.blocks").cloneNode(true);
+      const drawing = document.querySelector("main [data-stop] svg.blocks, main svg.blocks:not(.intro *)").cloneNode(true);
       drawing.setAttribute("class", "blocks");
       drawing.style.cssText = `position:absolute;right:64px;top:${home ? 330 : 75}px;width:${home ? 250 : 460}px;height:${home ? 250 : 480}px`;
       const name = text("h1");

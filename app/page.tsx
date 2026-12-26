@@ -114,7 +114,7 @@ export default function Home() {
               </div>
               {/* On the text's side, so the blocks have a free column to leave by. */}
               <div className={`lg:order-3 lg:col-span-2 lg:mt-6 lg:w-[62%] ${i % 2 ? "" : "lg:ml-auto"}`}>
-                <Device shot={p.shots[0]} sizes="(min-width: 64rem) 48rem, 100vw" open={p} />
+                <Device shot={p.shots[0]} sizes="(min-width: 64rem) 48rem, 100vw" open={p} above={i % 2 ? "left" : "right"} />
               </div>
             </div>
           </article>
@@ -169,7 +169,7 @@ export default function Home() {
               </div>
             ))}
           </dl>
-          <p className="mt-10 lg:pl-[20rem]"><Link className="link" href="/cv#skills">See where I used each one</Link></p>
+          <p className="mt-10 lg:pl-[20rem]"><Link className="link" href="/cv#skills">See where I used them</Link></p>
 
           <h2 className="narrow mt-24 text-[clamp(2.4rem,5vw,4.2rem)] lg:pl-[20rem]">Certificates</h2>
           <ul className="mt-10 grid gap-8">

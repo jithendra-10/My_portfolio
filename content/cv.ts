@@ -125,11 +125,14 @@ export const usedElsewhere: Record<string, string> = {
   Figma: "ABB",
 };
 
-/** Every skill needs a project whose `stack` lists it, or an entry in `usedElsewhere`. */
+/** Skills Jithendra has, with no project on this site to point to. Nothing may claim where they were used. */
+export const known = ["Java"];
+
+/** Every skill needs a project whose `stack` lists it, or an entry in `usedElsewhere` or `known`. */
 export const skillGroups = [
-  { name: "Languages", skills: ["Python", "TypeScript", "SQL"] },
+  { name: "Languages", skills: ["Python", "Java", "SQL"] },
   { name: "AI", skills: ["MCP", "LangGraph", "Claude", "Gemini", "Gemini Nano", "Groq", "BGE-M3", "BM25"] },
   { name: "Backend and data", skills: ["PostgreSQL", "MySQL", "FastAPI", ".NET", "AWS Lambda", "DynamoDB", "S3", "Firebase"] },
-  { name: "Frontend", skills: ["Next.js", "React", "Angular", "Chrome extension"] },
+  { name: "Frontend", skills: ["TypeScript", "Next.js", "React", "Angular", "Chrome extension"] },
   { name: "Tools", skills: ["Azure DevOps", "Figma", "Semgrep"] },
 ];

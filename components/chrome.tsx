@@ -1,20 +1,23 @@
 import Link from "next/link";
+import { HeaderBar } from "./header-bar";
 import { NavLink } from "./nav-link";
 import { ThemeSwitch } from "./theme-switch";
 
 export function Header() {
   return (
-    <header className="shell flex items-center justify-between gap-3 py-5 print:hidden">
-      <Link href="/" className="wide font-display text-[14px] min-[360px]:text-[17px] sm:text-[20px]">
-        Jithendra
-      </Link>
-      <nav aria-label="Main" className="flex items-center gap-2 text-[14px] min-[360px]:gap-3 min-[360px]:text-[16px] sm:gap-5 sm:text-[18px]">
-        <NavLink href="/work">Work</NavLink>
-        <NavLink href="/cv">CV</NavLink>
-        <Link href="/#contact" className="nav-link">Contact</Link>
-        <ThemeSwitch />
-      </nav>
-    </header>
+    <HeaderBar>
+      <div className="shell flex items-center justify-between gap-3 py-5">
+        <Link href="/" className="wide font-display text-[14px] min-[360px]:text-[17px] sm:text-[20px]">
+          Jithendra
+        </Link>
+        <nav aria-label="Main" className="flex items-center gap-2 text-[14px] min-[360px]:gap-3 min-[360px]:text-[16px] sm:gap-5 sm:text-[18px]">
+          <NavLink href="/work">Work</NavLink>
+          <NavLink href="/cv">CV</NavLink>
+          <Link href="/#contact" className="nav-link">Contact</Link>
+          <ThemeSwitch />
+        </nav>
+      </div>
+    </HeaderBar>
   );
 }
 

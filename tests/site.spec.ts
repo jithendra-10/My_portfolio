@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
-import { evidence, personal, skillGroups, usedElsewhere } from "../content/cv";
+import { evidence, known, personal, skillGroups, usedElsewhere } from "../content/cv";
 import { otherWork, projects } from "../content/projects";
 import { fingerprint, FINGERPRINT_FILE } from "../scripts/fingerprint.mjs";
 import { home } from "./home";
@@ -150,7 +150,9 @@ test("the work page lists every project and leads to its case study", async ({ p
 test("every skill on the CV says where it was used, and every stack item is on the CV", () => {
   const onCv = skillGroups.flatMap((g) => g.skills);
   const used = projects.flatMap((p) => p.stack);
-  expect(onCv.filter((s) => !used.includes(s) && !usedElsewhere[s])).toEqual([]);
+  expect(onCv.filter((s) => !used.includes(s) && !usedElsewhere[s] && !known.includes(s))).toEqual([]);
+  // Nothing is claimed about where these were used.
+  expect(known.filter((s) => used.includes(s) || usedElsewhere[s])).toEqual([]);
   expect(used.filter((s) => !onCv.includes(s))).toEqual([]);
   expect(Object.keys(evidence).sort()).toEqual(projects.map((p) => p.slug).sort());
 });
@@ -235,7 +237,7 @@ test("the header stays on one line on phones, so late fonts can't push the page 
     await page.goto("/work");
     await page.evaluate(() => document.fonts.ready);
     const [logo, nav, edge] = await page.evaluate(() => {
-      const [a, b] = [...document.querySelectorAll("header > *")].map((e) => e.getBoundingClientRect());
+      const [a, b] = [...document.querySelectorAll("header .shell > *")].map((e) => e.getBoundingClientRect());
       return [a.right, b.left, b.right];
     });
     expect(nav - logo, `${width}px`).toBeGreaterThanOrEqual(8);
@@ -243,6 +245,41 @@ test("the header stays on one line on phones, so late fonts can't push the page 
     expect(await page.evaluate(() => document.querySelector("header")!.offsetHeight)).toBeLessThan(90);
   }
 });
+
+for (const [path, width] of [["/", 1440], ["/", 375], ["/work", 375]] as const)
+  test(`the header follows while ${path} moves, and leaves when it rests, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    if (path === "/") await home(page);
+    else await page.goto(path, { waitUntil: "load" });
+    const bar = page.locator("body > header");
+    const seen = () => bar.evaluate((e) => e.getBoundingClientRect().bottom > 1);
+    const start = await bar.evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    await page.mouse.move(width / 2, 500);
+    const wheel = async () => {
+      for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 300);
+    };
+    await expect(async () => {
+      await wheel();
+      await expect(bar).toHaveAttribute("data-bar", "shown", { timeout: 300 });
+    }).toPass();
+    await expect.poll(() => bar.evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(0);
+    await expect.poll(seen).toBe(false);
+    // It waits for a pointer that is on it, and comes back for the keyboard.
+    await wheel();
+    await expect.poll(seen).toBe(true);
+    await page.mouse.move(width / 2, 20);
+    await page.waitForTimeout(1800);
+    expect(await seen()).toBe(true);
+    await page.mouse.move(width / 2, 500);
+    await expect.poll(seen).toBe(false);
+    await page.keyboard.press("Tab");
+    await bar.getByRole("link", { name: "Work" }).focus();
+    await expect.poll(seen).toBe(true);
+    // Back at the top it is in its own place again.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(bar).not.toHaveAttribute("data-bar");
+    expect(await bar.evaluate((e) => e.getBoundingClientRect().top + scrollY)).toBeCloseTo(start, 0);
+  });
 
 test("the first screen holds only the name, and it fits", async ({ page }) => {
   for (const [width, height] of [[320, 640], [375, 812], [768, 1024], [1440, 700], [1440, 900], [2560, 1300]]) {
