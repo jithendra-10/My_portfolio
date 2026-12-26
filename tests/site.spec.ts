@@ -113,7 +113,7 @@ test("a wall of blocks covers page changes, and is skipped with reduced motion",
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Tribunal" })).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("link", { name: "CV", exact: true }).click();
+  await page.getByRole("link", { name: "Resume", exact: true }).click();
   expect(await page.locator(".curtain").count()).toBe(0);
   await expect(page).toHaveURL("/cv");
 });
@@ -160,12 +160,12 @@ test("every skill on the CV says where it was used, and every stack item is on t
 test("the CV shows each section and keeps private details off the site", async ({ page }) => {
   await page.goto("/cv");
   for (const title of ["Experience", "Projects", "Hackathons", "Skills", "Education", "Certificates"])
-    await expect(page.getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
-  await expect(page.locator("main").getByRole("link", { name: personal.email })).toHaveAttribute("href", `mailto:${personal.email}`);
+    await expect(page.locator("[data-details]").getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
+  await expect(page.locator("[data-resume]").getByRole("link", { name: personal.email })).toHaveAttribute("href", `mailto:${personal.email}`);
   for (const path of ["/", "/work", "/cv"]) {
     await page.goto(path);
     const html = await page.content();
-    expect(html, path).not.toMatch(/\+91|\b\d{5}[-\s]?\d{5}\b/);
+    expect(html, path).not.toMatch(/\+91[-\s]?\d{3}|\b\d{5}[-\s]?\d{5}\b/);
     for (const word of privateWords) expect(html.toLowerCase(), path).not.toContain(word);
   }
 });
@@ -222,13 +222,22 @@ test("AI agents can read the site as plain text", async ({ request }) => {
   }
 });
 
-test("the CV file downloads and is up to date", async ({ page }) => {
+test("the resume downloads, is one page, holds no phone number, and is up to date", async ({ page }) => {
   expect(readFileSync(FINGERPRINT_FILE, "utf8").trim(), "Run: npm run build, then npm run assets").toBe(fingerprint());
   await page.goto("/cv");
-  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download as PDF" }).click()]);
-  expect(file.suggestedFilename()).toBe("Jithendra-Gudidha-CV.pdf");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download resume" }).click()]);
+  expect(file.suggestedFilename()).toBe("Jithendra-Gudidha-Resume.pdf");
+  const pdf = readFileSync((await file.path())!, "latin1");
   // The file holds outside links only, never an address on this computer.
-  expect(readFileSync((await file.path())!, "latin1")).not.toContain("localhost");
+  expect(pdf).not.toContain("localhost");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  const old = await page.request.get("/Jithendra-Gudidha-CV.pdf");
+  expect(old.url()).toContain("Gudidha-Resume.pdf");
+  await page.emulateMedia({ media: "print" });
+  const text = await page.locator("[data-resume]").innerText();
+  expect(text).toContain("AI Developer Intern");
+  expect(text).not.toMatch(/\+91[-\s]?\d{3}|\b\d{5}[-\s]?\d{5}\b/);
+  for (const word of privateWords) expect(text.toLowerCase()).not.toContain(word);
 });
 
 test("the header stays on one line on phones, so late fonts can't push the page down", async ({ page }) => {

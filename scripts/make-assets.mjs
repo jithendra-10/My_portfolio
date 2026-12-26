@@ -1,5 +1,5 @@
-// Makes the share pictures and the CV file from the built site: `npm run build`, then `npm run assets`.
-// Run it again after changing content/cv.ts or content/projects.ts; a test fails if you forget.
+// Makes the share pictures and the resume file from the built site: `npm run build`, then `npm run assets`.
+// Run it again after changing content/cv.ts, content/resume.ts or content/projects.ts; a test fails if you forget.
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
@@ -83,9 +83,9 @@ try {
   await page.goto(`${base}/cv`);
   // Links inside the site would point at this computer, so the file keeps only the outside ones.
   await page.$$eval("main a[href^='/']", (all) => all.forEach((a) => a.removeAttribute("href")));
-  await page.pdf({ path: "public/Jithendra-Gudidha-CV.pdf", preferCSSPageSize: true, tagged: true });
+  await page.pdf({ path: "public/Jithendra-Gudidha-Resume.pdf", preferCSSPageSize: true, tagged: true });
   writeFileSync(FINGERPRINT_FILE, `${fingerprint()}\n`);
-  console.log(`Made ${slugs.length + 1} share pictures and the CV file.`);
+  console.log(`Made ${slugs.length + 1} share pictures and the resume file.`);
 } finally {
   await browser.close();
   server.kill();

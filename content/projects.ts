@@ -308,7 +308,7 @@ export const otherWork: { name: string; text: string; href: string; date: string
     text: "A control-room screen that scores how far each sensor can be trusted and groups related alarms. A team project.",
     href: "https://github.com/Kar6677thik/ConfidenceOS",
     date: "June 2026",
-    proof: { text: "Won the ABB Accelerator Student Hackathon 2026.", source: "Details on my CV", href: "/cv" },
+    proof: { text: "Won the ABB Accelerator Student Hackathon 2026.", source: "Details on my resume", href: "/cv" },
   },
   {
     name: "Self-Healing Store Agent",

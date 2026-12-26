@@ -28,6 +28,6 @@ npm run build
 npm test
 ```
 
-`npm run assets` remakes the share pictures and the CV PDF after a build.
+`npm run assets` remakes the share pictures and the resume PDF after a build.
 
-The text, pictures and CV are mine. Please don't reuse them as your own.
+The text, pictures and resume are mine. Please don't reuse them as your own.

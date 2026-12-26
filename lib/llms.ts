@@ -1,6 +1,6 @@
 import { lookingFor, personal, skillGroups, summary } from "@/content/cv";
 import { otherWork, projects } from "@/content/projects";
-import { CV_FILE, siteUrl } from "./site";
+import { RESUME_FILE, siteUrl } from "./site";
 
 const link = (label: string, href: string, note?: string) => `- [${label}](${new URL(href, siteUrl).href})${note ? `: ${note}` : ""}`;
 
@@ -14,13 +14,13 @@ export const llmsShort = () =>
     projects.map((p) => link(p.name, `/work/${p.slug}`, `${p.summary} ${p.credit}.`)).join("\n"),
     "## About Jithendra",
     [
-      link("CV", "/cv", "experience, hackathons, education, certificates and skills"),
-      link("CV as a PDF", CV_FILE),
+      link("Resume", "/cv", "experience, hackathons, education, certificates and skills"),
+      link("One-page resume as a PDF", RESUME_FILE),
       link("All work", "/work", "every project with its status and who built it"),
       ...personal.profiles.map((p) => link(p.label, p.href)),
     ].join("\n"),
     "## Optional",
-    link("Everything in one file", "/llms-full.txt", "the full text of every project and the CV"),
+    link("Everything in one file", "/llms-full.txt", "the full text of every project and the resume"),
   ].join("\n\n") + "\n";
 
 type Entry = (typeof personal.experience)[number];

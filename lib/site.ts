@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteUrl = host ? `https://${host}` : "http://localhost:3000";
 
-export const CV_FILE = "/Jithendra-Gudidha-CV.pdf";
+export const RESUME_FILE = "/Jithendra-Gudidha-Resume.pdf";
 
 /** What a pasted link shows. Pictures come from `npm run assets`. */
 export const shareCard = (name: string, alt: string): Metadata["openGraph"] => ({
