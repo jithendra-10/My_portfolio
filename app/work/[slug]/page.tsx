@@ -6,6 +6,7 @@ import { Device, Phones } from "@/components/device";
 import { Status } from "@/components/status";
 import { getProject, projects } from "@/content/projects";
 import { drawForm } from "@/lib/draw";
+import { jsonLd, projectSchema } from "@/lib/schema";
 import { shareCard } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return {
     title: p.name,
-    description: p.summary,
+    description: `${p.summary} ${p.check}`,
     alternates: { canonical: `/work/${p.slug}` },
     openGraph: shareCard(p.slug, `${p.name}. ${p.summary}`),
   };
@@ -33,6 +34,7 @@ export default async function CaseStudy({ params }: Props) {
 
   return (
     <article data-page-room={p.slug}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(projectSchema(p))} />
       <div className="shell pb-28">
       <header className="grid items-center gap-10 py-10 lg:min-h-[78svh] lg:grid-cols-[1.3fr_1fr] lg:gap-16">
         <div>

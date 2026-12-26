@@ -8,7 +8,7 @@ import { CV_FILE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "CV",
   alternates: { canonical: "/cv" },
-  description: "Projects, skills and the evidence for each, on one page you can print.",
+  description: "CV of Jithendra Gudidha, final-year AI student and former AI developer intern at ABB: experience, projects, skills and certificates.",
 };
 
 const small = "text-[16px] text-muted print:text-[11.5px]";

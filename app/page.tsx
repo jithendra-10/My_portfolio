@@ -7,10 +7,10 @@ import { Device } from "@/components/device";
 import { Squeeze } from "@/components/squeeze";
 import { Status } from "@/components/status";
 import { Turnable } from "@/components/turnable";
-import { lookingFor, personal, skillGroups, summary } from "@/content/cv";
+import { lookingFor, personal, skillGroups } from "@/content/cv";
 import { otherWork, projects } from "@/content/projects";
 import { drawForm } from "@/lib/draw";
-import { siteUrl } from "@/lib/site";
+import { aboutSchema, jsonLd } from "@/lib/schema";
 
 const approach = [
   {
@@ -35,25 +35,10 @@ const timeline = [...personal.experience, ...personal.hackathons, personal.educa
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/** Tells search engines who the site is about. */
-const about = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: "Jithendra Gudidha",
-    url: siteUrl,
-    description: summary,
-    address: personal.location,
-    affiliation: personal.education[0].place,
-    sameAs: personal.profiles.map((p) => p.href),
-  },
-};
-
 export default function Home() {
   return (
     <div className="relative isolate overflow-x-clip">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(aboutSchema)} />
       <Checker />
 
       {/* Nothing but the name. The header waits at the top of the next screen. */}

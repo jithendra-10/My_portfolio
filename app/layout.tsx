@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: shareCard("home", "Jithendra Gudidha. I build AI that gets checked before it acts."),
   twitter: { card: "summary_large_image" },
   title: { default: "Jithendra Gudidha, AI engineer", template: "%s, Jithendra Gudidha" },
-  description: "I build AI that gets checked before it acts. Six projects, how each one works, and where its numbers come from.",
+  description: "Jithendra Gudidha is an AI engineer in Hyderabad who builds AI that gets checked before it acts. Six projects, with a source for every number.",
 };
 
 export const viewport: Viewport = {

@@ -196,7 +196,27 @@ test("every page has a share picture, and the address search engines should keep
   expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
   await page.goto("/");
   const about = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-  expect(about.mainEntity.name).toBe("Jithendra Gudidha");
+  expect(about["@graph"][1].mainEntity.name).toBe("Jithendra Gudidha");
+  for (const p of projects) {
+    await page.goto(`/work/${p.slug}`);
+    const [code, trail] = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@graph"];
+    expect(code.codeRepository, p.slug).toMatch(/^https:\/\/github\.com\//);
+    // Team projects must not name Jithendra as the only author.
+    expect(Boolean(code.author), p.slug).toBe(p.credit.startsWith("Solo"));
+    expect(trail.itemListElement).toHaveLength(3);
+  }
+});
+
+test("AI agents can read the site as plain text", async ({ request }) => {
+  for (const path of ["/llms.txt", "/llms-full.txt"]) {
+    const answer = await request.get(path);
+    expect(answer.headers()["content-type"]).toContain("text/plain");
+    const text = await answer.text();
+    expect(text.startsWith("# Jithendra Gudidha\n\n> ")).toBe(true);
+    for (const p of projects) expect(text, path).toContain(`/work/${p.slug}`);
+    expect(text, path).not.toMatch(/undefined|\[object|\+91|\b\d{5}[-\s]?\d{5}\b/);
+    for (const word of privateWords) expect(text.toLowerCase(), path).not.toContain(word);
+  }
 });
 
 test("the CV file downloads and is up to date", async ({ page }) => {
