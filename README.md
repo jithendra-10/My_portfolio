@@ -1,6 +1,6 @@
 # Jithendra Gudidha, portfolio
 
-**Live: [portfolio-nu-teal-99.vercel.app](https://portfolio-nu-teal-99.vercel.app)**
+**Live: [jithendra.dev](https://jithendra.dev)**
 
 My personal site: six AI projects, how each one checks the AI, and a link to the proof behind every number.
 
