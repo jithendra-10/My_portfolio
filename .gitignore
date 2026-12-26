@@ -1,0 +1,20 @@
+# Installed, built or made by tools
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+test-results/
+playwright-report/
+.vercel
+.DS_Store
+
+# Private: keys, notes and tool settings stay on this computer
+.env*
+.private-words
+.claude/
+.mcp.json
+docs/
+/*.md
+!/README.md

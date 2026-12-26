@@ -1,0 +1,41 @@
+import type { Metadata, Viewport } from "next";
+import { Anybody, Familjen_Grotesk } from "next/font/google";
+import { Footer, Header } from "@/components/chrome";
+import { Curtain } from "@/components/curtain";
+import { Opening } from "@/components/opening";
+import { shareCard, siteUrl } from "@/lib/site";
+import { themeScript } from "@/lib/theme-script";
+import "./globals.css";
+
+const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
+const familjen = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-familjen" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  openGraph: shareCard("home", "Jithendra Gudidha. I build AI that gets checked before it acts."),
+  twitter: { card: "summary_large_image" },
+  title: { default: "Jithendra Gudidha, AI engineer", template: "%s, Jithendra Gudidha" },
+  description: "I build AI that gets checked before it acts. Six projects, how each one works, and where its numbers come from.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#3d0c22",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning className={`${anybody.variable} ${familjen.variable}`}>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <a href="#main" className="button absolute left-4 top-4 z-10 -translate-y-32 focus:translate-y-0">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <Curtain />
+        <Opening />
+      </body>
+    </html>
+  );
+}

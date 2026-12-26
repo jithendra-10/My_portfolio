@@ -1,0 +1,720 @@
+@import "tailwindcss";
+
+/* One rupee sign would otherwise download a 45 KB font file, so it comes from the device. */
+@font-face {
+  font-family: "Rupee";
+  src: local("Segoe UI Bold"), local("Roboto Bold"), local("Roboto"), local("Arial Bold"), local("Arial");
+  unicode-range: U+20B9;
+}
+
+/* Rooms: each project has one colour world. The same names are used on sections, pages and the page transition. */
+:root,
+[data-room="wine"] {
+  --bg: #3d0c22;
+  --text: #ffe6dc;
+  --muted: #dda9ae;
+  --accent: #ff7a4a;
+  --on-accent: #2a0616;
+  --passed: #8fe3b0;
+  --blocked: #ff8f9c;
+  --block-base: #efa9a2;
+  --block-faint: #6b2c42;
+  --block-cover: #ffe6dc;
+  --shade: #2a0616;
+}
+:root:has([data-page-room="twiggy-genie"]),
+[data-room="twiggy-genie"] {
+  --bg: #ffb27d;
+  --text: #3d0c22;
+  --muted: #6a2531;
+  --accent: #9c0f3a;
+  --on-accent: #fff1ea;
+  --passed: #0b5a3c;
+  --blocked: #a30f2d;
+  --block-base: #e8854f;
+  --block-faint: #f3a068;
+  --block-cover: #3d0c22;
+  --shade: #3d0c22;
+}
+:root:has([data-page-room="versioncite"]),
+[data-room="versioncite"] {
+  --bg: #2a35c9;
+  --text: #f0f1ff;
+  --muted: #cdd2ff;
+  --accent: #ffcf5c;
+  --on-accent: #1b1f6b;
+  --passed: #8cf0c0;
+  --blocked: #ffb3b3;
+  --block-base: #8d99ff;
+  --block-faint: #4a56dd;
+  --block-cover: #f0f1ff;
+  --shade: #141a6b;
+}
+:root:has([data-page-room="tribunal"]),
+[data-room="tribunal"] {
+  --bg: #f7bfce;
+  --text: #3d0c22;
+  --muted: #70283f;
+  --accent: #a80e43;
+  --on-accent: #fff1f4;
+  --passed: #0b5a3c;
+  --blocked: #b0122e;
+  --block-base: #e48ba6;
+  --block-faint: #efa9bd;
+  --block-cover: #3d0c22;
+  --shade: #3d0c22;
+}
+:root:has([data-page-room="revenant"]),
+[data-room="revenant"] {
+  --bg: #0d3d2d;
+  --text: #eaf8de;
+  --muted: #a9cdb2;
+  --accent: #ffb27d;
+  --on-accent: #0d3d2d;
+  --passed: #a6e86f;
+  --blocked: #ff9c90;
+  --block-base: #7dbb93;
+  --block-faint: #2b6049;
+  --block-cover: #eaf8de;
+  --shade: #05231a;
+}
+:root:has([data-page-room="saans"]),
+[data-room="saans"] {
+  --bg: #f3dc86;
+  --text: #3d0c22;
+  --muted: #67401f;
+  --accent: #8f2a10;
+  --on-accent: #fff6dc;
+  --passed: #0b5a3c;
+  --blocked: #a30f2d;
+  --block-base: #d9b544;
+  --block-faint: #e8ce70;
+  --block-cover: #3d0c22;
+  --shade: #3d0c22;
+}
+:root:has([data-page-room="redline"]),
+[data-room="redline"] {
+  --bg: #c4201f;
+  --text: #fff3ec;
+  --muted: #ffddd1;
+  --accent: #ffe0a3;
+  --on-accent: #5a0a0f;
+  --passed: #c9f7c0;
+  --blocked: #ffffff;
+  --block-base: #f08a7c;
+  --block-faint: #e0655c;
+  --block-cover: #2a0616;
+  --shade: #5a0a0f;
+}
+:root:has([data-page-room="blush"]),
+[data-room="blush"] {
+  --bg: #ffe6dc;
+  --text: #3d0c22;
+  --muted: #70283f;
+  --accent: #b3240f;
+  --on-accent: #fff1ea;
+  --passed: #0b5a3c;
+  --blocked: #a30f2d;
+  --block-base: #efa9a2;
+  --block-faint: #f8cfc4;
+  --block-cover: #3d0c22;
+  --shade: #3d0c22;
+}
+:root:has([data-page-room="persimmon"]),
+[data-room="persimmon"] {
+  --bg: #ff7a4a;
+  --text: #2a0616;
+  --muted: #4a0f1e;
+  --accent: #3d0c22;
+  --on-accent: #ffe6dc;
+  --passed: #0b4a32;
+  --blocked: #7a0a20;
+  --block-base: #ffc9b0;
+  --block-faint: #ff9a73;
+  --block-cover: #3d0c22;
+  --shade: #7a1e12;
+}
+/* The light theme: a paler version of every room. "wine" and "blush" trade places. Screen only, so paper stays white. */
+@media screen {
+  :root[data-theme="light"]:not(:has([data-page-room])),
+  [data-theme="light"] [data-room="wine"] {
+    --bg: #ffe6dc;
+    --text: #3d0c22;
+    --muted: #70283f;
+    --accent: #b3240f;
+    --on-accent: #fff1ea;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #efa9a2;
+    --block-faint: #f8cfc4;
+    --block-cover: #3d0c22;
+    --shade: #3d0c22;
+  }
+  :root[data-theme="light"]:has([data-page-room="twiggy-genie"]),
+  [data-theme="light"] [data-room="twiggy-genie"] {
+    --bg: #ffd8ba;
+    --text: #3d0c22;
+    --muted: #6a2531;
+    --accent: #9c0f3a;
+    --on-accent: #fff1ea;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #f29a62;
+    --block-faint: #fbc49b;
+    --block-cover: #3d0c22;
+    --shade: #3d0c22;
+  }
+  :root[data-theme="light"]:has([data-page-room="versioncite"]),
+  [data-theme="light"] [data-room="versioncite"] {
+    --bg: #dce0ff;
+    --text: #171b5e;
+    --muted: #3c4390;
+    --accent: #2a35c9;
+    --on-accent: #f0f1ff;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #8d99ff;
+    --block-faint: #c2c9ff;
+    --block-cover: #171b5e;
+    --shade: #141a6b;
+  }
+  :root[data-theme="light"]:has([data-page-room="tribunal"]),
+  [data-theme="light"] [data-room="tribunal"] {
+    --bg: #fde4eb;
+    --text: #3d0c22;
+    --muted: #70283f;
+    --accent: #a80e43;
+    --on-accent: #fff1f4;
+    --passed: #0b5a3c;
+    --blocked: #b0122e;
+    --block-base: #eb9db4;
+    --block-faint: #f6cad6;
+    --block-cover: #3d0c22;
+    --shade: #3d0c22;
+  }
+  :root[data-theme="light"]:has([data-page-room="revenant"]),
+  [data-theme="light"] [data-room="revenant"] {
+    --bg: #d5efd8;
+    --text: #0d3d2d;
+    --muted: #2f5f4a;
+    --accent: #a33a08;
+    --on-accent: #fff3ea;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #74bb8d;
+    --block-faint: #b7ddbf;
+    --block-cover: #0d3d2d;
+    --shade: #05231a;
+  }
+  :root[data-theme="light"]:has([data-page-room="saans"]),
+  [data-theme="light"] [data-room="saans"] {
+    --bg: #fbf0c4;
+    --text: #3d0c22;
+    --muted: #67401f;
+    --accent: #8f2a10;
+    --on-accent: #fff6dc;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #e0be55;
+    --block-faint: #f1dfa0;
+    --block-cover: #3d0c22;
+    --shade: #3d0c22;
+  }
+  :root[data-theme="light"]:has([data-page-room="redline"]),
+  [data-theme="light"] [data-room="redline"] {
+    --bg: #ffd3c9;
+    --text: #4a0810;
+    --muted: #7d2320;
+    --accent: #b3171a;
+    --on-accent: #fff3ec;
+    --passed: #0b5a3c;
+    --blocked: #a30f2d;
+    --block-base: #ee7f70;
+    --block-faint: #f9b5a8;
+    --block-cover: #4a0810;
+    --shade: #5a0a0f;
+  }
+  :root[data-theme="light"]:has([data-page-room="blush"]),
+  [data-theme="light"] [data-room="blush"] {
+    --bg: #3d0c22;
+    --text: #ffe6dc;
+    --muted: #dda9ae;
+    --accent: #ff7a4a;
+    --on-accent: #2a0616;
+    --passed: #8fe3b0;
+    --blocked: #ff8f9c;
+    --block-base: #efa9a2;
+    --block-faint: #6b2c42;
+    --block-cover: #ffe6dc;
+    --shade: #2a0616;
+  }
+}
+:root,
+[data-room] {
+  --held: #f4a62a;
+  --lit: #ffffff;
+  --rule: color-mix(in oklab, var(--text) 30%, var(--bg));
+  /* Laptops, phones and windows look the same in every room. */
+  --device: #1b1719;
+  --device-edge: #6d6468;
+  --device-text: #cfc4c8;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-passed: var(--passed);
+  --color-held: var(--held);
+  --color-blocked: var(--blocked);
+  --color-rule: var(--rule);
+  --font-display: "Rupee", var(--font-anybody), "Arial Narrow", sans-serif;
+  --font-body: "Rupee", var(--font-familjen), Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    color-scheme: dark;
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.55;
+    scroll-padding-top: 5rem;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@layer components {
+  .shell {
+    width: min(100% - 2.5rem, 78rem);
+    margin-inline: auto;
+  }
+  .narrow {
+    font-stretch: 66%;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    word-spacing: 0.12em;
+  }
+  .wide {
+    font-stretch: 120%;
+    font-weight: 800;
+  }
+  /* A heading that is narrow as it arrives and wide once it has passed. Static where scroll timelines are missing. */
+  .passes {
+    font-stretch: 120%;
+    font-weight: 800;
+    line-height: 1.04;
+    transform-origin: left;
+    white-space: nowrap;
+  }
+
+  /* One word, each letter with its own width. */
+  .squeeze {
+    position: relative;
+    display: block;
+    height: 0.8em;
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.01em;
+    touch-action: pan-y;
+  }
+  .squeeze [data-letter] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-stretch: var(--w);
+    transition-property: font-stretch, transform;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The first screen: the name, as large as the window allows. */
+  .name-screen {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    --tall: 1;
+    gap: clamp(1rem, 5svh, 3.5rem);
+    padding-top: 4svh;
+    min-height: 100svh;
+    width: min(100% - 2.5rem, 160svh);
+    margin-inline: auto;
+  }
+  .name-row {
+    height: calc(0.8em * var(--tall));
+    transform-origin: left;
+  }
+  .name-row .squeeze {
+    scale: 1 var(--tall);
+    transform-origin: top;
+  }
+  /* Upright screens: the letters grow taller to fill the height. */
+  @media (max-aspect-ratio: 4/5) {
+    .name-screen {
+      --tall: 2.9;
+    }
+  }
+  .name-dot {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 0.06em);
+    width: 0.34em;
+    translate: -50% 0;
+    scale: 1 calc(1 / var(--tall));
+    transform-origin: bottom;
+  }
+  /* On the home page the header sits at the top of the second screen. */
+  :root:has([data-name-screen]) body > header {
+    position: absolute;
+    inset-inline: 0;
+    top: 100svh;
+    z-index: 5;
+  }
+
+  /* A project's screen in a laptop. The lid stands up from its hinge as you reach it. */
+  .device {
+    container-type: inline-size;
+  }
+  .laptop .lid {
+    width: 88%;
+    margin-inline: auto;
+    padding: 1.5cqw 1.3cqw 1.9cqw;
+    border: 1px solid var(--device-edge);
+    border-bottom: 0;
+    border-radius: 2.2cqw 2.2cqw 0 0;
+    background: var(--device);
+  }
+  .laptop::after {
+    content: "";
+    display: block;
+    height: 2.1cqw;
+    border-radius: 0.3cqw 0.3cqw 2cqw 2cqw;
+    background:
+      radial-gradient(closest-side, var(--device) 96%, transparent) 50% -0.7cqw / 15cqw 1.4cqw no-repeat,
+      linear-gradient(var(--device-edge), var(--device) 75%);
+    box-shadow: 0 1.8rem 2.4rem -1.4rem var(--shade);
+  }
+  .terminal .lid {
+    overflow: hidden;
+    border: 1px solid var(--device-edge);
+    border-radius: 0.6rem;
+    background: var(--device);
+    box-shadow: 0 1.8rem 2.4rem -1.4rem var(--shade);
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    color: var(--device-text);
+    font-size: 15px;
+  }
+  .terminal-bar i {
+    width: 0.65rem;
+    aspect-ratio: 1;
+    background: var(--device-edge);
+  }
+  .terminal-bar i:last-of-type {
+    margin-right: 0.5rem;
+  }
+  .face {
+    display: block;
+    overflow: hidden;
+    border-radius: 0.5cqw;
+  }
+  .device:has(a.face) .lid {
+    transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .terminal:has(a.face:hover) .lid {
+    translate: 0 -4px;
+  }
+  .face img {
+    transition: scale 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  a.face:hover img {
+    scale: 1.03;
+  }
+
+  /* Three phones, cut off at the bottom like a hand of cards. The first is in the middle. */
+  .phones {
+    position: relative;
+    aspect-ratio: 1 / 1.02;
+    overflow: clip;
+    border-bottom: 1px solid var(--rule);
+  }
+  .phone {
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    width: 42%;
+    padding: 1.3%;
+    border: 1px solid var(--device-edge);
+    border-radius: 13% / 6.2%;
+    background: var(--device);
+    box-shadow: 0 0 2rem -0.6rem var(--shade);
+    transform-origin: 50% 110%;
+    transform: translateX(-50%) rotate(var(--lean, 0deg));
+  }
+  .phone img {
+    border-radius: 11% / 5.1%;
+  }
+  .phone:first-child {
+    z-index: 1;
+    top: 4%;
+    width: 48%;
+  }
+  .phone:nth-child(2) { --lean: -12deg; left: 33%; }
+  .phone:nth-child(3) { --lean: 12deg; left: 67%; }
+  @media (min-width: 48rem) {
+    .phones { aspect-ratio: 16 / 11; }
+    .phone { width: 30%; padding: 0.9%; }
+    .phone:first-child { width: 34%; }
+    .phone:nth-child(2) { left: 30%; }
+    .phone:nth-child(3) { left: 70%; }
+  }
+
+  /* A screen on its way to becoming the whole page. */
+  .opening {
+    position: fixed;
+    z-index: 60;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .opening img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .timeline-line {
+    transform-origin: top;
+  }
+
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    overflow: hidden;
+    color: var(--text);
+  }
+  .curtain i {
+    flex: 1;
+    /* The coloured ends sit off screen while the wall is closed, so they only show as it moves. */
+    margin: -9vh -1px -9vh 0;
+    border-block: 9vh solid var(--block-base);
+    background: var(--bg);
+    animation: rise 320ms cubic-bezier(0.6, 0, 0.3, 1) calc(var(--i) * 20ms) both;
+  }
+  .curtain i:nth-child(odd) {
+    border-color: var(--accent);
+  }
+  .curtain[data-leaving] i {
+    animation: leave 440ms cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 25ms) both;
+  }
+  .curtain b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 9vw, 9rem);
+    font-weight: 800;
+    white-space: nowrap;
+    animation: arrive 420ms 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .curtain[data-leaving] b {
+    animation: leave 440ms cubic-bezier(0.6, 0, 0.2, 1) 60ms both;
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-thickness 120ms;
+  }
+  .link:hover {
+    text-decoration-thickness: 3px;
+  }
+  .nav-link {
+    font-weight: 600;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 120ms;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    text-decoration-color: var(--accent);
+  }
+  /* Shows the theme you would get: a sun while dark, a moon while light. */
+  [data-theme="light"] .sun,
+  html:not([data-theme="light"]) .moon {
+    display: none;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.6rem 1.3rem;
+    border-radius: 0.2rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    transition: transform 120ms;
+  }
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Blocks: one tone colour, three shades by direction. */
+  .blocks {
+    --tone: var(--block-base);
+    overflow: visible;
+  }
+  .blocks polygon {
+    stroke-width: 0.02;
+    stroke-linejoin: round;
+  }
+  .blocks .top {
+    fill: color-mix(in oklab, var(--tone), var(--lit) 28%);
+    stroke: color-mix(in oklab, var(--tone), var(--lit) 28%);
+  }
+  .blocks .x {
+    fill: var(--tone);
+    stroke: var(--tone);
+  }
+  .blocks .z {
+    fill: color-mix(in oklab, var(--tone), var(--shade) 24%);
+    stroke: color-mix(in oklab, var(--tone), var(--shade) 24%);
+  }
+  .t-faint { --tone: var(--block-faint); }
+  .t-accent { --tone: var(--accent); }
+  .t-passed { --tone: var(--passed); }
+  .t-held { --tone: var(--held); }
+  .t-blocked { --tone: var(--blocked); }
+  .t-cover { --tone: var(--block-cover); }
+}
+
+/* A transform, not font-stretch: changing letter shapes on every scroll frame cost about 10 frames a second. */
+@keyframes widen {
+  from { transform: scaleX(0.42); }
+}
+@keyframes shut {
+  to { transform: scaleX(0.3); }
+}
+@keyframes stand {
+  from { transform: perspective(70rem) rotateX(62deg); }
+}
+@keyframes fan {
+  from { transform: translateX(-50%) rotate(0deg); }
+}
+@keyframes reach {
+  from { transform: scaleY(0); }
+}
+@keyframes rise {
+  from { transform: translateY(101%); }
+}
+@keyframes leave {
+  to { transform: translateY(-101%); }
+}
+@keyframes arrive {
+  from { font-stretch: 50%; opacity: 0; }
+  to { font-stretch: 120%; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .passes {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 48%;
+    }
+    /* The name closes again as it leaves, first word to the left and second to the right. */
+    .name-row {
+      animation: shut linear both;
+      animation-timeline: view();
+      animation-range: exit -20% exit 100%;
+    }
+    .name-row + .name-row {
+      transform-origin: right;
+    }
+    .phone {
+      animation: fan linear both;
+      animation-timeline: view(block);
+      animation-range: entry 30% cover 50%;
+    }
+    /* The end of the line stays in the middle of the screen. */
+    .timeline-line {
+      animation: reach linear both;
+      animation-timeline: view();
+      animation-range: cover 50svh cover calc(100% - 50svh);
+    }
+    .lid {
+      animation: stand linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+      transform-origin: bottom;
+    }
+  }
+}
+
+/* Paper is always light, whatever the screen theme. */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --text: #2a0616;
+    --muted: #6a4450;
+    --accent: #a80e43;
+    --passed: #0b5a3c;
+    --rule: #d8c3c8;
+  }
+  html {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .shell {
+    width: 100%;
+  }
+  .link {
+    text-decoration: none;
+  }
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

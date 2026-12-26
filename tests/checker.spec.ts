@@ -1,0 +1,163 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const scene = (page: Page) => page.locator("[data-checker][data-place]");
+const place = async (page: Page) => Number(await scene(page).getAttribute("data-place"));
+const faded = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll<SVGElement>("[data-stop] svg.blocks")].filter((s) => getComputedStyle(s).opacity !== "1").length);
+
+test("the blocks travel to every diagram in order, then close again", async ({ page }) => {
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  expect(await place(page)).toBe(0);
+  expect(await faded(page)).toBe(9);
+  const stops = page.locator("[data-stop]:has(svg.blocks)");
+  await expect(stops).toHaveCount(9);
+  for (let i = 1; i < 9; i++) {
+    await stops.nth(i).evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await expect.poll(() => place(page), { message: `diagram ${i}` }).toBe(i);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(() => place(page)).toBe(0);
+});
+
+test("the ends of the page are whole objects at every screen shape", async ({ browser }) => {
+  for (const [width, height] of [[375, 667], [768, 1024], [1440, 700], [1440, 1600], [2560, 1300]]) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto("/");
+    await expect(scene(page)).toBeAttached();
+    expect(await place(page), `${width}x${height} top`).toBe(0);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => place(page), { message: `${width}x${height} bottom` }).toBe(8);
+    await page.close();
+  }
+});
+
+test("a device asking for less motion brings back the still drawings, and 3D returns after", async ({ page }) => {
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect.poll(() => faded(page)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(scene(page)).toBeAttached();
+});
+
+test("losing the graphics context brings back the still drawings", async ({ page }) => {
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  await page.locator("canvas").evaluate((c: HTMLCanvasElement) => c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect.poll(() => faded(page)).toBe(0);
+});
+
+for (const [name, setup] of [
+  ["reduced motion", (page: Page) => page.emulateMedia({ reducedMotion: "reduce" })],
+  ["data saver", (page: Page) => page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }))],
+  ["no WebGL", (page: Page) => page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null))],
+] as const)
+  test(`${name} keeps the still drawings and never downloads 3D`, async ({ page }) => {
+    await setup(page);
+    let bytes = 0;
+    page.on("response", async (r) => {
+      if (r.url().includes(".js")) bytes += (await r.body().catch(() => Buffer.alloc(0))).length;
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(2500);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect.poll(() => faded(page)).toBe(0);
+    // Three.js alone is about 700 KB before compression.
+    expect(bytes).toBeLessThan(900_000);
+  });
+
+test("a failed 3D download leaves the still drawings", async ({ page }) => {
+  await page.goto("/", { waitUntil: "commit" });
+  await page.route(/\.js/, async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes("InstancedMesh")) await route.abort();
+    else await route.fulfill({ response });
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(2000);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect.poll(() => faded(page)).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("3D survives leaving the page and coming back", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  await page.getByRole("link", { name: "How Tribunal works" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tribunal" })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.getByRole("link", { name: "Jithendra", exact: true }).click();
+  await expect(scene(page)).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+test("starting 3D never freezes the page for long", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { longest: number };
+    w.longest = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.longest = Math.max(w.longest, e.duration);
+    }).observe({ type: "longtask", buffered: true });
+  });
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(400);
+});
+
+test("a slow device goes back to the still drawings", async ({ page }) => {
+  // Pretend the screen can only refresh about 20 times a second.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (draw) => window.setTimeout(() => draw(performance.now()), 50);
+    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+  });
+  await page.goto("/");
+  await expect(scene(page)).toBeAttached();
+  await page.evaluate(() => {
+    let y = 0;
+    window.setInterval(() => scrollTo(0, (y = (y + 25) % 5000)), 50);
+  });
+  await expect(page.locator("canvas")).toHaveCount(0, { timeout: 20_000 });
+  await expect.poll(() => faded(page)).toBe(0);
+});
+
+for (const width of [375, 1440])
+  test(`the blocks have landed by the time you read about a project at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    await expect(scene(page)).toBeAttached();
+    const names = page.locator("article h3");
+    for (let i = 0; i < 6; i++) {
+      // The project's name is a third of the way down the screen.
+      await names.nth(i).evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight / 3));
+      await expect.poll(() => place(page), { message: `project ${i}` }).toBeCloseTo(i + 2, 0);
+      if (width > 1000) await expect.poll(() => place(page), { message: `project ${i} has landed` }).toBe(i + 2);
+    }
+  });
+
+test("the object coasts after a flick, but not with reduced motion", async ({ page }) => {
+  await page.goto("/");
+  const object = page.getByRole("slider", { name: "Turn the object" });
+  const angle = async () => Number(await object.getAttribute("aria-valuenow"));
+  await object.scrollIntoViewIfNeeded();
+  const flick = async () => {
+    const box = (await object.boundingBox())!;
+    await page.mouse.move(box.x + 300, box.y + 150);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 180, box.y + 150, { steps: 6 });
+    await page.mouse.up();
+    return angle();
+  };
+  const released = await flick();
+  await expect.poll(angle).not.toBe(released);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(1500);
+  const still = await flick();
+  await page.waitForTimeout(300);
+  expect(await angle()).toBe(still);
+});

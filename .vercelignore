@@ -1,0 +1,16 @@
+# Only what the site needs is uploaded. Notes, tests and tool settings stay on this computer.
+.claude
+.mcp.json
+.private-words
+.env*
+.next
+node_modules
+docs
+scripts
+tests
+test-results
+playwright-report
+playwright.config.ts
+*.md
+*.tsbuildinfo
+*.log
