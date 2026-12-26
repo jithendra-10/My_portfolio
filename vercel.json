@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "ignoreCommand": "[ \"$VERCEL_PROJECT_ID\" != \"prj_eUTLxpqxBnYlhjLgBWBka3YmyNoB\" ]",
+  "ignoreCommand": "[ \"$VERCEL_PROJECT_ID\" != \"prj_ZLnc6ARRFPYRswvH2oFfVMSxLsgg\" ]",
   "redirects": [
     {
       "source": "/:path*",
