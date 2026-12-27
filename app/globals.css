@@ -51,6 +51,7 @@
   --shade: #141a6b;
 }
 :root:has([data-page-room="tribunal"]),
+[data-room="portrait"],
 [data-room="tribunal"] {
   --bg: #f7bfce;
   --text: #3d0c22;
@@ -179,6 +180,7 @@
     --shade: #141a6b;
   }
   :root[data-theme="light"]:has([data-page-room="tribunal"]),
+  [data-theme="light"] [data-room="portrait"],
   [data-theme="light"] [data-room="tribunal"] {
     --bg: #fde4eb;
     --text: #3d0c22;
@@ -815,4 +817,13 @@
     transition-duration: 0s !important;
     animation-duration: 0s !important;
   }
+}
+
+/* One pixel is one cube. The grid cuts the gaps between them. */
+.portrait-still {
+  image-rendering: pixelated;
+  mask:
+    linear-gradient(to right, #000 88%, transparent 88%) 0 0 / calc(100% / 84) 100%,
+    linear-gradient(to bottom, #000 88%, transparent 88%) 0 0 / 100% calc(100% / 97);
+  mask-composite: intersect;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Backdrop } from "@/components/room";
 import { Blocks } from "@/components/blocks";
 import { Checker } from "@/components/checker";
@@ -212,6 +213,27 @@ export default function Home() {
             ))}
           </ul>
           <Link className="link mt-10 inline-block" href="/work">See all work in one list</Link>
+        </div>
+      </section>
+
+      <section id="me" data-room="portrait" aria-labelledby="me-title" className="relative overflow-x-clip text-text">
+        <Backdrop />
+        <div className="shell grid items-center gap-12 py-24 lg:min-h-svh lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-28">
+          <div className="lg:order-2">
+            <h2 id="me-title" className="wide text-[clamp(2.2rem,6vw,5.4rem)]">And this is me</h2>
+            <p className="mt-6 max-w-[30rem] text-[22px] leading-normal">
+              You have followed the same blocks down this whole page. I’m the one who put them together.
+            </p>
+          </div>
+          <Image
+            data-portrait
+            src="/portrait-cubes.png"
+            width={84}
+            height={97}
+            unoptimized
+            alt="Portrait of Jithendra, looking up, built from small cubes"
+            className="portrait-still mx-auto h-auto w-[min(76vw,21rem)] lg:w-[min(34rem,68svh)]"
+          />
         </div>
       </section>
 

@@ -189,3 +189,29 @@ test("the AI coding tools stand up in 3D on their shelf, and are flat logos with
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(flat).toBe(5);
 });
+
+const portrait = (page: Page) => page.getByRole("img", { name: /^Portrait of Jithendra/ });
+const built = async (page: Page) => Number(await page.locator("[data-checker][data-built]").getAttribute("data-built"));
+
+test("small cubes build the portrait, then leave for the contact section", async ({ page }) => {
+  await home(page);
+  await expect(page.locator("[data-checker][data-built]")).toBeAttached();
+  expect(await built(page)).toBe(0);
+  await portrait(page).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(() => built(page)).toBe(1);
+  await expect(portrait(page)).toHaveCSS("opacity", "0");
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect.poll(() => built(page)).toBeLessThan(1);
+});
+
+test("less motion keeps the still portrait, and brings it back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await portrait(page).scrollIntoViewIfNeeded();
+  await expect(portrait(page)).toHaveCSS("opacity", "1");
+  expect(await portrait(page).evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(84);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(portrait(page)).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(portrait(page)).toHaveCSS("opacity", "1");
+});

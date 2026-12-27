@@ -21,6 +21,7 @@ import { locate, measureRoute, type Route } from "@/lib/route";
 import { THEME_CHANGE } from "@/lib/theme";
 import { getYaw, onTurn, PITCH, START_YAW } from "@/lib/turn";
 import { Crew } from "./crew";
+import { PortraitCubes } from "./portrait-cubes";
 import { LETTERS_MOVE } from "./squeeze";
 
 // <Canvas> would register all of Three.js. Registering only what is used keeps the download smaller.
@@ -461,6 +462,7 @@ export default function CheckerScene({ onFail }: { onFail: () => void }) {
           />
           <Pieces onFail={onFail} />
           <Crew />
+          <PortraitCubes />
         </>,
       );
     };
