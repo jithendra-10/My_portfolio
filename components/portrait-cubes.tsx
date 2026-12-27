@@ -9,15 +9,25 @@ const BLOCKS = 64;
 /** How far down the screen the middle of the portrait is when it starts and ends being built, and coming apart. */
 const BUILD = [1.02, 0.6] as const;
 const LEAVE = [0.27, -0.12] as const;
-/** Seconds the cubes keep moving after the pointer stops, and that a tap's ring lasts. */
-const CALM = 1.4;
-const RING = 1.6;
+/** Width of the portrait in the units below. How many cubes fill it is up to the picture. */
+const WIDTH = 84;
+/** Seconds a cube stays loose once the pointer has passed, that a resting pointer holds them, and that a tap's ring lasts. */
+const RETURN = 1.1;
+const CALM = 1.2;
+const RING = 1.7;
+/** How many past places of the pointer are remembered, and how far apart they are. */
+const TRAIL = 14;
+const APART = 3;
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const ramp = (n: number, [from, to]: readonly [number, number]) => clamp((n - from) / (to - from));
 const bell = (dx: number, dy: number, size: number) => Math.exp(-(dx * dx + dy * dy) / (size * size));
 
-/** One unit is one cube. The graphics card moves the cubes, so thousands cost the page nothing. */
+/**
+ * At rest the face is the picture exactly, seen from the front: it must never turn, bend or stretch, because a face that
+ * does looks like a joke. Cubes only come loose from it and fly back to their own place. The graphics card moves
+ * them, so thousands cost the page nothing.
+ */
 const vertexShader = `
 attribute vec3 home;
 attribute vec3 cell;
@@ -26,12 +36,14 @@ attribute vec3 tint;
 attribute float chance;
 uniform float build;
 uniform float leave;
+uniform float unit;
 uniform float time;
-uniform vec3 pointer;
+uniform vec3 trail[${TRAIL}];
 uniform vec3 ring;
 uniform vec3 goal;
 varying vec3 vTint;
 varying vec3 vFace;
+varying vec3 vSpot;
 
 mat3 turn(vec3 a) {
   vec3 s = sin(a), c = cos(a);
@@ -47,49 +59,54 @@ void main() {
   float gone = smoothstep(0., 1., clamp((leave - (0.5 + home.y / 97.) * 0.3 - chance * 0.12) / 0.58, 0., 1.));
 
   mat3 spin = turn(vec3(0.5 + (1. - drop) * 5. * (block.z - 0.5), 0.7 + (1. - drop) * 4. * block.z, 0.));
-  vec3 packed = vec3(block.xy + vec2(0., (1. - drop) * 34.), (block.z - 0.5) * 20.) + spin * cell;
+  vec3 packed = vec3(block.xy + vec2(0., (1. - drop) * 34.), (block.z - 0.5) * 20.) + spin * cell * unit;
   float air = sin(3.14159 * burst);
   float angle = chance * 6.2832 + burst * 3.;
   vec3 at = mix(packed, home, burst) + vec3(cos(angle), sin(angle), chance) * air * (5. + chance * 9.);
 
   mat3 away = turn(vec3(gone * 6.2832, gone * 3.14159, 0.));
-  vec3 next = vec3(goal.xy + block.xy * 0.32 * (1. - gone), 0.) + away * cell * 0.7;
+  vec3 next = vec3(goal.xy + block.xy * 0.32 * (1. - gone), 0.) + away * cell * unit * 0.7;
   float lift = sin(3.14159 * gone);
   at = mix(at, next, gone) + vec3(sin(angle + gone * 4.) * 9., 0., 6.) * lift;
 
-  // Under the pointer cubes rise, with waves running out. They never part, so the face stays whole.
+  // Where the pointer has just been, cubes come loose, each its own way. A tap sends a ring of them outwards.
   float whole = burst * (1. - gone);
-  vec2 off = home.xy - pointer.xy;
-  float far = length(off);
-  float near = exp(-far * far / 190.) * pointer.z;
-  float wave = sin(far * 0.42 - time * 7.) * exp(-far * far / 900.) * pointer.z;
-  vec2 tapped = home.xy - ring.xy;
-  float circle = length(tapped);
-  float hit = exp(-pow((circle - ring.z * 62.) / 6., 2.)) * (1. - ring.z);
-  at.xy += whole * off * near * 0.03;
-  at.z += whole * (near * 5. + wave * 2.5 + hit * 9.);
-  vec2 slope = off / (far + 1.) * (wave * 0.55 + near * 0.12) + tapped / (circle + 1.) * hit;
+  float pull = 0.;
+  for (int i = 0; i < ${TRAIL}; i++) {
+    vec2 off = home.xy - trail[i].xy;
+    pull = max(pull, exp(-dot(off, off) / 60.) * trail[i].z);
+  }
+  float circle = length(home.xy - ring.xy);
+  pull = max(pull, exp(-pow((circle - ring.z * 75.) / 7., 2.)) * (1. - ring.z * ring.z) * step(ring.z, 0.999));
+  float free = whole * smoothstep(0.08 + chance * 0.3, 0.5 + chance * 0.4, pull);
+  float way = chance * 39.7 + free * 1.5;
+  at += free * vec3(cos(way) * (4. + chance * 11.) + sin(time * 2. + chance * 40.), sin(way) * (4. + chance * 11.) + cos(time * 1.7 + chance * 40.), 24. + chance * 12.);
 
-  float loose = max(air, lift);
+  float loose = max(max(air, lift), free);
   mat3 tumble = turn(vec3(loose * 3. * (chance - 0.5), loose * 3., 0.));
   mat3 own = burst < 0.5 ? spin * tumble : tumble;
-  float size = 0.9 * smoothstep(0., 0.1, build) * (1. - smoothstep(0.72, 1., gone)) * (1. - 0.25 * loose + whole * hit * 0.12);
+  float size = unit * 1.02 * smoothstep(0., 0.1, build) * (1. - smoothstep(0.72, 1., gone)) * (1. - 0.25 * max(air, lift));
   // Long at the back, so no gaps open between one depth and the next.
-  float depth = mix(1., 8., smoothstep(0.94, 1., whole));
+  float depth = mix(1., 10., smoothstep(0.94, 1., whole * (1. - free)));
   vec3 corner = position * vec3(1., 1., depth) - vec3(0., 0., (depth - 1.) * 0.5);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(at + own * corner * size, 1.);
-  // Waves tilt the light and not the cubes, which would cut into each other.
-  vFace = normalize(normalMatrix * turn(whole * vec3(-slope.y, slope.x, 0.)) * own * normal);
+  vFace = normalize(normalMatrix * own * normal);
   vTint = tint;
+  vSpot = position;
 }`;
 
 /** The front keeps the exact colour of the still picture. Tops are lighter and sides darker. */
 const fragmentShader = `
 varying vec3 vTint;
 varying vec3 vFace;
+varying vec3 vSpot;
+uniform float wide;
 void main() {
   float light = dot(normalize(vFace), vec3(0.24, 0.5, 0.83)) / 0.83;
   vec3 colour = vTint * mix(0.5, 1., clamp(light, 0., 1.));
+  // A fine line between cubes, left out where they are too small for one.
+  float edge = smoothstep(0.36, 0.5, max(abs(vSpot.x), abs(vSpot.y))) * step(0.49, vSpot.z);
+  colour *= 1. - 0.2 * edge * clamp((wide - 3.) / 3., 0., 1.);
   gl_FragColor = vec4(mix(colour, vec3(1.), clamp(light - 1., 0., 0.3) * 0.6), 1.);
 }`;
 
@@ -111,19 +128,22 @@ async function readCubes(src: string) {
   if (!pen) return null;
   pen.drawImage(picture, 0, 0);
   const { data } = pen.getImageData(0, 0, w, h);
+  const unit = WIDTH / w;
   const packed = new Array<number>(BLOCKS).fill(0);
   const [home, cell, block, tint, chance]: number[][] = [[], [], [], [], []];
-  for (let i = 0; i < w * h; i++) {
+  for (let j = 0; j < w * h; j++) {
+    // Out of order, or every arriving block would be a tiny face.
+    const i = (j * 7919) % (w * h);
     if (data[i * 4 + 3] < 128) continue;
     const [x, y, n] = [i % w, Math.floor(i / w), chance.length];
     // Cubes from all over the face share a block, so each one bursts in every direction.
     const mixed = (n * 2654435761) % 4294967296;
     const k = Math.floor((mixed / 4294967296) * BLOCKS);
     const spot = packed[k]++;
-    home.push(x - w / 2 + 0.5, h / 2 - y - 0.5, reliefAt(x, y));
-    cell.push((spot % 5) - 2, (Math.floor(spot / 5) % 5) - 2, Math.floor(spot / 25) - 1);
+    home.push((x - w / 2 + 0.5) * unit, (h / 2 - y - 0.5) * unit, reliefAt(x * unit, y * unit));
+    cell.push((spot % 6) - 2.5, (Math.floor(spot / 6) % 6) - 2.5, Math.floor(spot / 36) - 1.5);
     const r = Math.sqrt((k + 0.5) / BLOCKS);
-    block.push(r * Math.cos(k * 2.39996) * w * 0.62, r * Math.sin(k * 2.39996) * h * 0.42, (k * 0.618) % 1);
+    block.push(r * Math.cos(k * 2.39996) * WIDTH * 0.62, r * Math.sin(k * 2.39996) * h * unit * 0.42, (k * 0.618) % 1);
     tint.push(data[i * 4] / 255, data[i * 4 + 1] / 255, data[i * 4 + 2] / 255);
     chance.push(Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1);
   }
@@ -138,14 +158,16 @@ async function readCubes(src: string) {
   add("tint", tint, 3);
   add("chance", chance, 1);
   g.instanceCount = chance.length;
-  return g;
+  return { geometry: g, unit };
 }
 
 const freshUniforms = () => ({
   build: { value: 0 },
   leave: { value: 0 },
   time: { value: 0 },
-  pointer: { value: new Vector3() },
+  unit: { value: 1 },
+  wide: { value: 1 },
+  trail: { value: Array.from({ length: TRAIL }, () => new Vector3()) },
   ring: { value: new Vector3(0, 0, 1) },
   goal: { value: new Vector3() },
 });
@@ -159,7 +181,7 @@ export function PortraitCubes() {
   const [mesh, setMesh] = useState<Mesh<InstancedBufferGeometry, ShaderMaterial> | null>(null);
   const ready = useRef(false);
   const cubes = useRef<Mesh<InstancedBufferGeometry, ShaderMaterial> | null>(null);
-  const live = useRef({ x: 0, y: 0, seen: -1e9, tapped: -1e9, tap: new Vector2(), yaw: 0, pitch: 0 });
+  const live = useRef({ x: 0, y: 0, seen: -1e9, tapped: -1e9, tap: new Vector2(), next: 0 });
   const page = useRef<{ box: HTMLElement; still: HTMLImageElement; next: Element | null } | null>(null);
 
   useEffect(() => {
@@ -171,9 +193,10 @@ export function PortraitCubes() {
     let gone = false;
     let made: Mesh<InstancedBufferGeometry, ShaderMaterial> | undefined;
     const start = async () => {
-      const geometry = await readCubes(still.src);
-      if (gone || !geometry) return geometry?.dispose();
-      made = new Mesh(geometry, new ShaderMaterial({ uniforms: freshUniforms(), vertexShader, fragmentShader }));
+      const read = await readCubes(still.src);
+      if (gone || !read) return read?.geometry.dispose();
+      made = new Mesh(read.geometry, new ShaderMaterial({ uniforms: freshUniforms(), vertexShader, fragmentShader }));
+      made.material.uniforms.unit.value = read.unit;
       made.frustumCulled = false;
       made.visible = false;
       cubes.current = made;
@@ -226,7 +249,7 @@ export function PortraitCubes() {
     };
   }, [camera, gl, invalidate, mesh, scene]);
 
-  useFrame(({ size }, delta) => {
+  useFrame(({ size, viewport: { dpr } }, delta) => {
     const p = page.current;
     const body = cubes.current;
     if (!p || !body || !ready.current) return;
@@ -252,17 +275,27 @@ export function PortraitCubes() {
     body.visible = u.build.value > 0 && u.leave.value < 1;
     if (!body.visible) return busy ? invalidate() : undefined;
 
-    const unit = r.width / p.still.naturalWidth;
+    const unit = r.width / WIDTH;
+    u.wide.value = unit * u.unit.value * dpr;
     body.scale.setScalar(unit);
     body.position.set(x - canvas.left - size.width / 2, size.height / 2 - (y - canvas.top), 0);
-    // The head turns a little towards the pointer, which is what shows it is solid.
-    m.yaw = follow(m.yaw, m.seen < 0 ? -0.26 : clamp((m.x - x) / (size.width * 0.5), -1, 1) * 0.42, 5, 0.002);
-    m.pitch = follow(m.pitch, m.seen < 0 ? 0.06 : clamp((m.y - y) / (window.innerHeight * 0.6), -1, 1) * 0.22, 5, 0.002);
-    body.rotation.set(m.pitch, m.yaw, 0);
+    // It arrives a little from the side and turns until the picture is exact, then holds still.
+    body.rotation.set(0, -0.6 * (1 - u.build.value) ** 2 + 0.5 * u.leave.value ** 2, 0);
 
+    const trail = u.trail.value;
+    const [px, py] = [(m.x - x) / unit, (y - m.y) / unit];
     const over = m.x > r.left && m.x < r.right && m.y > r.top && m.y < r.bottom && now - m.seen < CALM * 1000;
-    u.pointer.value.set((m.x - x) / unit, (y - m.y) / unit, follow(u.pointer.value.z, over ? 1 : 0, 4, 0.004));
-    if (u.pointer.value.z > 0) {
+    let latest = trail[m.next];
+    trail.forEach((spot) => spot.setZ(Math.max(0, spot.z - step / RETURN)));
+    if (over) {
+      if (latest.z === 0 || Math.hypot(latest.x - px, latest.y - py) > APART) {
+        m.next = (m.next + 1) % TRAIL;
+        latest = trail[m.next];
+        latest.set(px, py, 0);
+      }
+      latest.setZ(Math.min(1, latest.z + step * 6));
+    }
+    if (over || trail.some((spot) => spot.z > 0)) {
       u.time.value = (u.time.value + step) % 1000;
       busy = true;
     }

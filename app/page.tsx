@@ -228,8 +228,8 @@ export default function Home() {
           <Image
             data-portrait
             src="/portrait-cubes.png"
-            width={84}
-            height={97}
+            width={112}
+            height={130}
             unoptimized
             alt="Portrait of Jithendra, looking up, built from small cubes"
             className="portrait-still mx-auto h-auto w-[min(76vw,21rem)] lg:w-[min(34rem,68svh)]"

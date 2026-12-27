@@ -440,13 +440,13 @@
     top: 100svh;
     z-index: 5;
   }
-  /* Past its place, the header follows as a bar: there while the page moves, gone when it rests. */
+  /* Past its place, the header follows as a small tag: there while the page moves, gone when it rests. */
   :root body > header[data-bar] {
     position: sticky;
     top: 0;
     z-index: 30;
-    /* Not quite solid. Chrome doesn't draw what a solid bar covers, and as the bar slid, a dark line showed at its edge. */
-    background: color-mix(in srgb, var(--bg) 99.5%, transparent);
+    /* Only the tag inside is there. The page shows, and can be clicked, on every side of it. */
+    pointer-events: none;
     color: var(--text);
     translate: 0 -101%;
   }
@@ -459,7 +459,6 @@
   :root body > header:is([data-bar="shown"], [data-bar="hidden"]) {
     transition:
       translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 200ms,
       color 200ms;
   }
 
@@ -819,11 +818,21 @@
   }
 }
 
-/* One pixel is one cube. The grid cuts the gaps between them. */
+/* One pixel is one cube, with clean edges. */
 .portrait-still {
   image-rendering: pixelated;
-  mask:
-    linear-gradient(to right, #000 88%, transparent 88%) 0 0 / calc(100% / 84) 100%,
-    linear-gradient(to bottom, #000 88%, transparent 88%) 0 0 / 100% calc(100% / 97);
-  mask-composite: intersect;
+}
+
+/* The header while it follows: a tag as small as its links, in the corner. Its height stays, so the page doesn't move. */
+body > header[data-bar] .shell {
+  width: fit-content;
+  margin: 0.625rem max(1.25rem, (100% - 78rem) / 2) 0.625rem auto;
+  padding: 0.625rem 1rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+  transition: background-color 200ms;
+  pointer-events: auto;
+}
+body > header[data-bar] .name-end {
+  display: none;
 }

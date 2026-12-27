@@ -278,7 +278,11 @@ for (const [path, width] of [["/", 1440], ["/", 375], ["/work", 375]] as const)
     // It waits for a pointer that is on it, and comes back for the keyboard.
     await wheel();
     await expect.poll(seen).toBe(true);
-    await page.mouse.move(width / 2, 20);
+    // The page can be reached beside it.
+    const tag = (await bar.locator(".shell").boundingBox())!;
+    expect(tag.width).toBeLessThan(400);
+    expect(await page.evaluate(() => Boolean(document.elementFromPoint(4, 20)?.closest("header")))).toBe(false);
+    await page.mouse.move(tag.x + 10, tag.y + 10);
     await page.waitForTimeout(1800);
     expect(await seen()).toBe(true);
     await page.mouse.move(width / 2, 500);

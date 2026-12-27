@@ -7,8 +7,8 @@ export function Header() {
   return (
     <HeaderBar>
       <div className="shell flex items-center justify-between gap-3 py-5">
-        <Link href="/" className="wide font-display text-[14px] min-[360px]:text-[15px] min-[400px]:text-[17px] sm:text-[20px]">
-          Jithendra
+        <Link href="/" aria-label="Jithendra" className="wide font-display text-[14px] min-[360px]:text-[15px] min-[400px]:text-[17px] sm:text-[20px]">
+          J<span className="name-end">ithendra</span>
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1.5 text-[13px] min-[360px]:gap-2.5 min-[360px]:text-[15px] min-[400px]:gap-3 min-[400px]:text-[16px] sm:gap-5 sm:text-[18px]">
           <NavLink href="/work">Work</NavLink>

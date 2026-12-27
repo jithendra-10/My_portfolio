@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 const source = process.argv[2];
 if (!source) throw new Error("Give the path of the picture.");
-const COLUMNS = 84;
+const COLUMNS = 112;
 /** The head and shoulders, traced by hand, so the background stays out. */
 const outline = [
   [336, 603], [374, 566], [416, 526], [411, 480], [397, 448], [376, 424], [367, 392], [348, 388], [335, 355], [329, 312],
@@ -38,7 +38,7 @@ for (let y = 0; y < ROWS; y++)
   for (let x = 0; x < COLUMNS; x++) {
     const i = y * COLUMNS + x;
     // The shoulders come apart into loose cubes instead of ending in a straight cut.
-    const loose = (y - (ROWS - 14)) / 14;
+    const loose = (y - (ROWS - 18)) / 18;
     if (inside[i * 4 + 3] < 128 || random(x, y) < loose) continue;
     const [r, g, b] = picture.subarray(i * 3);
     const l = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
@@ -48,9 +48,9 @@ for (let y = 0; y < ROWS; y++)
     cubes++;
   }
 // Hair is dark, so a bright cube on its edge is a piece of the background.
-for (let pass = 0; pass < 3; pass++) {
+for (let pass = 0; pass < 4; pass++) {
   const edge = [];
-  for (let y = 0; y < 46; y++)
+  for (let y = 0; y < ROWS * 0.47; y++)
     for (let x = 0; x < COLUMNS; x++) {
       const i = y * COLUMNS + x;
       const open = (dx, dy) => x + dx < 0 || x + dx >= COLUMNS || y + dy < 0 || !out[(i + dy * COLUMNS + dx) * 4 + 3];

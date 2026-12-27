@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 const REST = 1200;
 
 /**
- * The header. Once you have scrolled past it, it comes back as a bar while the page moves and leaves when it stops.
+ * The header. Once you have scrolled past it, it comes back as a small tag while the page moves and leaves when it stops.
  * CSS keeps it there while the pointer or keyboard focus is on it.
  */
 export function HeaderBar({ children }: { children: ReactNode }) {

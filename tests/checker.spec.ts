@@ -83,14 +83,23 @@ for (const [name, setup] of [
   });
 
 test("a failed 3D download leaves the still drawings", async ({ page }) => {
+  let blocked = 0;
   await page.goto("/", { waitUntil: "commit" });
   await page.route(/\.js/, async (route) => {
-    const response = await route.fetch();
-    if ((await response.text()).includes("InstancedMesh")) await route.abort();
-    else await route.fulfill({ response });
+    // The reload drops files the first visit was still loading. Those can't be read, and don't matter.
+    const response = await route.fetch().catch(() => null);
+    const text = await response?.text().catch(() => null);
+    if (!response || text == null) return route.abort().catch(() => {});
+    if (text.includes("InstancedMesh")) {
+      blocked++;
+      await route.abort();
+    } else await route.fulfill({ response });
   });
   await page.reload({ waitUntil: "networkidle" });
-  await page.waitForTimeout(2000);
+  // The 3D is only asked for once the opening scene is over.
+  await page.keyboard.press("Shift");
+  await expect.poll(() => blocked, { timeout: 10_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect.poll(() => faded(page)).toBe(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -209,9 +218,27 @@ test("less motion keeps the still portrait, and brings it back", async ({ page }
   await page.goto("/");
   await portrait(page).scrollIntoViewIfNeeded();
   await expect(portrait(page)).toHaveCSS("opacity", "1");
-  expect(await portrait(page).evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(84);
+  expect(await portrait(page).evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(112);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(portrait(page)).toHaveCSS("opacity", "0");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(portrait(page)).toHaveCSS("opacity", "1");
+});
+
+test("cubes come loose under the pointer, and the portrait is exactly the same after", async ({ page }) => {
+  await home(page);
+  await expect(page.locator("[data-checker][data-built]")).toBeAttached();
+  await portrait(page).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(() => built(page)).toBe(1);
+  const clip = (await portrait(page).boundingBox())!;
+  const look = async () => (await page.screenshot({ clip })).toString("base64");
+  // Wait for the header to leave and the last cube to land.
+  await page.waitForTimeout(1800);
+  const perfect = await look();
+  await page.mouse.move(clip.x + clip.width * 0.3, clip.y + clip.height * 0.4);
+  await page.mouse.move(clip.x + clip.width * 0.6, clip.y + clip.height * 0.5, { steps: 8 });
+  await page.waitForTimeout(250);
+  expect(await look()).not.toBe(perfect);
+  await page.mouse.move(clip.x + clip.width + 60, clip.y + 20);
+  await expect.poll(look, { timeout: 8000 }).toBe(perfect);
 });
