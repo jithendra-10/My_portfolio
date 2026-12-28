@@ -242,3 +242,44 @@ test("cubes come loose under the pointer, and the portrait is exactly the same a
   await page.mouse.move(clip.x + clip.width + 60, clip.y + 20);
   await expect.poll(look, { timeout: 8000 }).toBe(perfect);
 });
+
+const crew = async (page: Page) =>
+  ((await page.locator("[data-checker]").getAttribute("data-crew")) ?? "").split(" ").filter(Boolean).map((c) => {
+    const [mode, x, y] = c.split(":");
+    return { mode, x: Number(x), y: Number(y) };
+  });
+
+test("the tool logos can be picked up and thrown, climb back, and move on to the next laptop", async ({ page }) => {
+  await home(page);
+  await expect(scene(page)).toBeAttached();
+  const show = (n: number) => page.locator(".device").nth(n).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  const settled = async () => {
+    const all = await crew(page);
+    return all.length === 5 && all.every((c) => ["walk", "peek", "flip"].includes(c.mode));
+  };
+  await show(0);
+  await expect.poll(settled, { timeout: 8000 }).toBe(true);
+  // They walk about, so keep trying until one is in the hand.
+  let k = -1;
+  await expect(async () => {
+    const all = await crew(page);
+    k = all.findIndex((c) => c.mode === "walk");
+    await page.mouse.move(all[k].x, all[k].y);
+    await page.mouse.down();
+    const held = (await crew(page)).findIndex((c) => c.mode === "held");
+    if (held < 0) await page.mouse.up();
+    expect(held).toBeGreaterThanOrEqual(0);
+    k = held;
+  }).toPass({ timeout: 8000 });
+  const { x, y } = (await crew(page))[k];
+  await page.mouse.move(x - 60, y - 90, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await crew(page))[k].mode).toBe("fly");
+  await expect.poll(settled, { timeout: 12_000 }).toBe(true);
+  // The project's page did not open, and nothing was selected.
+  expect(new URL(page.url()).pathname).toBe("/");
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("");
+  await show(1);
+  await expect.poll(async () => (await crew(page)).some((c) => c.mode === "leap")).toBe(true);
+  await expect.poll(settled, { timeout: 8000 }).toBe(true);
+});

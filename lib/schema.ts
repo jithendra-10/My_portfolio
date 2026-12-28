@@ -1,4 +1,5 @@
 import { personal, skillGroups, summary } from "@/content/cv";
+import type { notes } from "@/content/notes";
 import type { Project } from "@/content/projects";
 import { siteUrl } from "./site";
 
@@ -50,3 +51,13 @@ export const projectSchema = (p: Project) => {
     ],
   };
 };
+
+export const noteSchema = (n: (typeof notes)[number]) => ({
+  "@type": "BlogPosting",
+  headline: n.title,
+  description: n.summary,
+  datePublished: n.date,
+  url: `${siteUrl}/notes/${n.slug}`,
+  image: `${siteUrl}/share/${n.project}.png`,
+  author: person,
+});

@@ -26,6 +26,7 @@ export function Footer() {
     <footer className="shell print:hidden flex flex-wrap justify-between gap-4 border-t border-rule py-8 text-[16px] text-muted">
       <p>Jithendra Gudidha</p>
       <p>Each project’s proof links to where it was measured.</p>
+      <p><Link href="/notes" className="link">Notes</Link></p>
     </footer>
   );
 }

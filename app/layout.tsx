@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Anybody, Familjen_Grotesk } from "next/font/google";
 import { Footer, Header } from "@/components/chrome";
 import { Curtain } from "@/components/curtain";
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Curtain />
         <Opening />
+        {/* Private visit counts, without cookies. Only on the live site. */}
+        {process.env.VERCEL_ENV === "production" && <Analytics />}
       </body>
     </html>
   );

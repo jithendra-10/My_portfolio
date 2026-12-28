@@ -6,12 +6,14 @@ import { Blocks } from "@/components/blocks";
 import { Checker } from "@/components/checker";
 import { Device } from "@/components/device";
 import { Intro } from "@/components/intro";
+import { SectionGuide } from "@/components/section-guide";
 import { Squeeze } from "@/components/squeeze";
 import { Status } from "@/components/status";
 import { ToolShelf } from "@/components/tool-mark";
 import { Turnable } from "@/components/turnable";
-import { aiTools, lookingFor, personal, skillGroups } from "@/content/cv";
+import { aiTools, invitation, personal, skillGroups } from "@/content/cv";
 import { otherWork, projects } from "@/content/projects";
+import { notes } from "@/content/notes";
 import { drawForm } from "@/lib/draw";
 import { aboutSchema, jsonLd } from "@/lib/schema";
 
@@ -37,6 +39,16 @@ const approach = [
 const timeline = [...personal.experience, ...personal.hackathons, personal.education[0]];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const guideStops = [
+  { id: "intro", label: "Introduction" },
+  ...projects.map((p) => ({ id: p.slug, label: p.name })),
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "approach", label: "Lessons and notes" },
+  { id: "me", label: "Me" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Home() {
   return (
@@ -72,10 +84,11 @@ export default function Home() {
               I’m a final-year AI student in Hyderabad. I was an AI developer intern at ABB, and my team won its 2026
               student hackathon against more than 1,000 others.
             </p>
-            <p className="mt-5 max-w-[33rem] text-[20px] font-bold leading-normal text-accent lg:text-[22px]">{lookingFor}</p>
+            <p className="mt-5 max-w-[33rem] text-[20px] font-bold leading-normal text-accent lg:text-[22px]">{invitation}</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <a href="#work" className="button">See the work</a>
               <Link href="/resume" className="link">Read my resume</Link>
+              <a href={`mailto:${personal.email}`} className="link">Email me</a>
             </div>
           </div>
           <div data-stop="laptop" className="mx-auto w-full max-w-[20rem] max-lg:order-first md:max-w-[28rem] lg:max-w-[32rem]">
@@ -87,7 +100,7 @@ export default function Home() {
       <section id="work" aria-labelledby="work-title">
         <h2 id="work-title" className="sr-only">Work</h2>
         {projects.map((p, i) => (
-          <article key={p.slug} data-room={p.slug} className="relative text-text">
+          <article key={p.slug} id={p.slug} data-room={p.slug} className="relative text-text">
             <Backdrop />
             <div className="shell grid items-center gap-10 py-24 lg:min-h-svh lg:grid-cols-2 lg:gap-20 lg:py-36">
               <div data-stop={p.slug} className={i % 2 ? "lg:order-2" : ""}>
@@ -203,6 +216,15 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <h2 id="notes" className="narrow mt-24 text-[clamp(1.8rem,3vw,2.6rem)]">Notes</h2>
+          <ul className="mt-6 grid gap-8 lg:grid-cols-3">
+            {notes.map((n) => (
+              <li key={n.slug}>
+                <Link className="link font-semibold" href={`/notes/${n.slug}`}>{n.title}</Link>
+                <p className="mt-1 text-muted">{n.summary}</p>
+              </li>
+            ))}
+          </ul>
           <h2 className="narrow mt-24 text-[clamp(1.8rem,3vw,2.6rem)]">Other work</h2>
           <ul className="mt-6 grid gap-8 lg:grid-cols-3">
             {otherWork.map((o) => (
@@ -248,7 +270,7 @@ export default function Home() {
             <p className="mt-6 max-w-[32rem] text-[22px] leading-normal">
               Email is the best way to reach me. The six projects are on my GitHub, with the results that did not go my way.
             </p>
-            <p className="mt-4 max-w-[32rem] text-[22px] font-bold leading-normal">{lookingFor}</p>
+            <p className="mt-4 max-w-[32rem] text-[22px] font-bold leading-normal">{invitation}</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <a className="button" href={`mailto:${personal.email}`}>Email me</a>
               {personal.profiles.slice(0, 2).map((p) => (
@@ -259,6 +281,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <SectionGuide stops={guideStops} />
     </div>
   );
 }

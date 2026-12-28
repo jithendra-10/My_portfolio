@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
+import { notes } from "@/content/notes";
 import { projects } from "@/content/projects";
 import { useMotion } from "@/lib/motion";
 
@@ -13,7 +14,9 @@ const REVEAL = 620;
 function destination(path: string) {
   const project = projects.find((p) => path === `/work/${p.slug}`);
   if (project) return { room: project.slug, label: project.name };
-  return { room: "persimmon", label: { "/": "Jithendra", "/work": "Work", "/resume": "Resume" }[path] ?? "" };
+  const note = path.startsWith("/notes/") && notes.find((n) => path === `/notes/${n.slug}`);
+  if (note) return { room: note.project, label: "Notes" };
+  return { room: "persimmon", label: { "/": "Jithendra", "/work": "Work", "/resume": "Resume", "/notes": "Notes" }[path] ?? "" };
 }
 
 type Trip = { from: string; covered: boolean; room: string; label: string };

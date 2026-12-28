@@ -19,6 +19,7 @@ import {
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import tools from "@/content/tools.json";
 import outlines from "@/lib/tool-shapes.json";
+import { letGo, moveIn, newPlayer, play, type Stage } from "@/lib/crew-play";
 import { THEME_CHANGE } from "@/lib/theme";
 
 extend({ Group, Mesh, MeshLambertMaterial });
@@ -150,7 +151,6 @@ function build(id: string) {
 type Model = ReturnType<typeof build>;
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
-const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
 /** Moves a value on a spring. Returns true while it is still moving. */
 function pull(s: { now: number; speed: number }, to: number, step: number, stiff = 170, damp = 15) {
   s.speed += ((to - s.now) * stiff - s.speed * damp) * step;
@@ -164,16 +164,14 @@ function pull(s: { now: number; speed: number }, to: number, step: number, stiff
 }
 const spring = (now = 0) => ({ now, speed: 0 });
 
-/** Seconds between two tools changing places on a laptop, and how long that takes. */
-const BEAT = 1.9;
-const SWAP = 0.75;
 /** They rest when nobody has scrolled or moved the pointer for this long, so an open page costs no battery. */
 const REST = 12_000;
 const COUNT = tools.length;
 
 /**
- * The AI coding tools as solid logos. They peek over each project's laptop from behind, change places, and duck when
- * you leave. The canvas is behind the page, so the laptop hides them. In Skills they roll onto their shelf.
+ * The AI coding tools as solid logos. They live on top of each project's laptop: they stroll, peek and jump, and can be
+ * picked up and thrown. When you scroll on they leap to the next laptop, and in Skills they roll onto their shelf.
+ * The canvas is behind the page, so the laptop hides what is behind it.
  */
 export function Crew() {
   const gl = useThree((s) => s.gl);
@@ -183,15 +181,14 @@ export function Crew() {
   const [models, setModels] = useState<Model[]>([]);
   const ready = useRef(false);
   const groups = useRef<(Group | null)[]>([]);
-  const world = useRef<{ box: HTMLElement; lids: HTMLElement[]; slots: SVGElement[]; pointer: { x: number; y: number }; awake: number } | null>(null);
+  const world = useRef<{ box: HTMLElement; lids: HTMLElement[]; slots: SVGElement[]; pointer: { x: number; y: number; moved: number }; awake: number } | null>(null);
   const state = useRef({
     /** The laptop they are at, or the shelf at the end of the list. */
     at: -1,
     clock: 0,
-    beat: 0,
-    seats: tools.map((_, k) => k),
-    before: tools.map((_, k) => k),
-    each: tools.map(() => ({ rise: spring(), yaw: spring(), pitch: spring(), spin: spring(), seen: 0 })),
+    /** The one in the visitor's hand. */
+    held: null as null | { k: number; x: number; y: number; at: number; far: number },
+    each: tools.map(() => ({ rise: spring(), yaw: spring(), pitch: spring(), spin: spring(), seen: 0, body: newPlayer(), last: null as null | { x: number; y: number; big: number } })),
   });
 
   useEffect(() => {
@@ -204,7 +201,7 @@ export function Crew() {
       box,
       lids: [...host.querySelectorAll<HTMLElement>(".device .lid")],
       slots,
-      pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+      pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2, moved: 0 },
       awake: performance.now(),
     });
     const s = state.current;
@@ -212,10 +209,64 @@ export function Crew() {
       w.awake = performance.now();
       invalidate();
     };
+    /** The logo at this point, unless it is under a link or on the shelf. */
+    const find = (x: number, y: number, target: EventTarget | null, reach: number) => {
+      if (s.at < 0 || s.at >= w.lids.length || (target instanceof Element && target.closest("a, button, header"))) return -1;
+      let [best, gap] = [-1, reach];
+      s.each.forEach(({ last, body }, k) => {
+        if (!last || body.mode === "wait") return;
+        const far = Math.hypot(last.x - x, last.y - y) / last.big;
+        if (far < gap) [best, gap] = [k, far];
+      });
+      return best;
+    };
+    const root = document.documentElement;
     const look = (e: PointerEvent) => {
-      w.pointer = { x: e.clientX, y: e.clientY };
+      const now = performance.now();
+      const { held } = s;
+      if (held) {
+        const { body } = s.each[held.k];
+        const time = Math.max(0.008, (now - held.at) / 1000);
+        const mix = Math.min(1, time * 22);
+        body.vx += ((e.clientX - held.x) / time - body.vx) * mix;
+        body.vy += ((held.y - e.clientY) / time - body.vy) * mix;
+        held.far += Math.hypot(e.clientX - held.x, e.clientY - held.y);
+        Object.assign(held, { x: e.clientX, y: e.clientY, at: now });
+      } else if (e.pointerType === "mouse") root.style.cursor = find(e.clientX, e.clientY, e.target, 0.6) < 0 ? "" : "grab";
+      w.pointer = { x: e.clientX, y: e.clientY, moved: now };
       if (s.at >= 0) stir();
     };
+    const grab = (e: PointerEvent) => {
+      if (e.button || !e.isPrimary) return;
+      const k = find(e.clientX, e.clientY, e.target, e.pointerType === "mouse" ? 0.6 : 0.85);
+      if (k < 0) return;
+      s.held = { k, x: e.clientX, y: e.clientY, at: performance.now(), far: 0 };
+      Object.assign(s.each[k].body, { mode: "held", vx: 0, vy: 0 });
+      if (e.pointerType === "mouse") root.style.cursor = "grabbing";
+      stir();
+    };
+    const drop = () => {
+      const { held } = s;
+      if (!held) return;
+      s.held = null;
+      root.style.cursor = "";
+      const { body } = s.each[held.k];
+      // Held still for a moment before letting go: it falls instead of flying.
+      if (performance.now() - held.at > 90) body.vx = body.vy = 0;
+      letGo(body, held.far < 6);
+      stir();
+    };
+    /** With a logo under the finger, the page must not scroll. With a mouse, no text may be selected. */
+    const keep = (e: TouchEvent | MouseEvent) => {
+      const at = "touches" in e ? e.touches[0] : e;
+      if (s.held || find(at.clientX, at.clientY, e.target, "touches" in e ? 0.85 : 0.6) >= 0) e.preventDefault();
+    };
+    const stages = w.lids.flatMap((lid) => lid.closest<HTMLElement>(".device") ?? []);
+    stages.forEach((el) => el.addEventListener("touchstart", keep, { passive: false }));
+    window.addEventListener("mousedown", keep);
+    window.addEventListener("pointerdown", grab);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
     const repaint = () => {
       s.at = -1;
       stir();
@@ -233,6 +284,12 @@ export function Crew() {
     window.addEventListener(THEME_CHANGE, repaint);
     return () => {
       spins.forEach((stop) => stop());
+      stages.forEach((el) => el.removeEventListener("touchstart", keep));
+      window.removeEventListener("mousedown", keep);
+      window.removeEventListener("pointerdown", grab);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+      root.style.cursor = "";
       window.removeEventListener("scroll", stir);
       window.removeEventListener("pointermove", look);
       window.removeEventListener(THEME_CHANGE, repaint);
@@ -300,10 +357,11 @@ export function Crew() {
     if (at !== s.at) {
       s.at = at;
       s.clock = 0;
-      s.beat = 0;
+      s.held = null;
       s.each.forEach((e) => {
         e.rise = spring();
         e.seen = 0;
+        e.body.mode = "wait";
       });
       const room = at < 0 ? null : (onShelf ? w.slots[0] : w.lids[at]).closest("[data-room]");
       if (room) {
@@ -322,6 +380,7 @@ export function Crew() {
     });
     if (at < 0) {
       groups.current.forEach((g) => g && (g.visible = false));
+      delete w.box.dataset.crew;
       return;
     }
 
@@ -330,67 +389,70 @@ export function Crew() {
     if (awake) s.clock += step;
     const time = s.clock;
 
-    // Every beat, two neighbours change places: one hops over while the other ducks.
-    const beat = Math.floor(time / BEAT);
-    if (beat !== s.beat) {
-      s.beat = beat;
-      s.before = [...s.seats];
-      if (!onShelf) {
-        const seat = [0, 2, 1, 3][beat % 4];
-        const [a, b] = [s.seats.indexOf(seat), s.seats.indexOf(seat + 1)];
-        [s.seats[a], s.seats[b]] = [seat + 1, seat];
+    const big = lid ? clamp(lid.width * 0.075, 30, 54) : 0;
+    let stage: Stage | undefined;
+    if (lid) {
+      const [x, y] = [w.pointer.x - lid.left, lid.top - w.pointer.y];
+      const curious = !s.held && performance.now() - w.pointer.moved < 1500 && x > 0 && x < lid.width && y > -big * 0.4 && y < big * 2.6;
+      const base = w.lids[at].closest(".device")!.getBoundingClientRect().bottom;
+      stage = { big, width: lid.width, ground: base - lid.top, left: -lid.left, right: size.width - lid.left, near: curious ? x : null, tired: !awake };
+      // The laptop is well in view: everyone jumps onto it, from where the last one left them.
+      if (s.each[0].body.mode === "wait" && lid.top < screen * 0.88 && lid.top > screen * 0.02) {
+        const { left, top } = lid;
+        moveIn(s.each.map((e) => e.body), s.each.map(({ last }) => last && { x: last.x - left, y: top - clamp(last.y, -big, screen + big) }), stage);
       }
     }
-    const swap = smooth(((time % BEAT) - 0.2) / SWAP);
 
     s.each.forEach((e, k) => {
       const g = groups.current[k];
       if (!g) return;
-      let [x, y, big, lean, roll] = [0, 0, 0, 0, 0];
+      let [x, y, wide, lean, roll, facing] = [0, 0, big, 0, 0, 0];
 
-      if (lid) {
-        big = clamp(lid.width * 0.075, 30, 54);
-        const up = lid.top < screen * 0.9 && lid.top > screen * 0.04 && time > k * 0.09;
-        if (pull(e.rise, up ? 1 : 0, step)) busy = true;
-        const seat = s.before[k] + (s.seats[k] - s.before[k]) * swap;
-        const hop = s.seats[k] > s.before[k] ? Math.sin(Math.PI * swap) : 0;
-        const duck = s.seats[k] < s.before[k] ? Math.sin(Math.PI * swap) : 0;
-        // On the side away from the caption, a little in from the corner.
-        const right = w.lids[at].closest("[data-caption=left]") !== null;
-        const place = big * (0.95 + 1.18 * (right ? COUNT - 1 - seat : seat));
-        x = right ? lid.right - place : lid.left + place;
-        const breath = Math.sin(time * 2.1 + k * 1.7) * 0.035;
-        y = lid.top - big * (-0.55 + 0.9 * e.rise.now * (1 - duck * 0.8) + hop * 0.42 + breath);
-        lean = Math.sin(time * 1.3 + k * 2.2) * 0.09 - hop * 0.35 * (right ? -1 : 1);
-        g.visible = e.rise.now > 0.02;
+      if (lid && stage) {
+        const { body } = e;
+        if (s.held?.k === k) {
+          body.x = w.pointer.x - lid.left;
+          body.y = lid.top - w.pointer.y;
+          // It can't be pulled through the laptop, only along the top of it.
+          if (body.x > 0 && body.x < lid.width) body.y = Math.max(big * 0.36, body.y);
+        }
+        if (play(body, k, s.each.map((o) => o.body), stage, step)) busy = true;
+        x = lid.left + body.x;
+        y = lid.top - body.y;
+        roll = body.roll;
+        facing = body.face * 0.5;
+        g.visible = body.mode !== "wait";
+        if (g.visible) e.last = { x, y, big };
       } else {
         const slot = shelf[k];
-        big = slot.width * 0.94;
+        wide = slot.width * 0.94;
         if (slot.top < screen * 0.9) e.seen += step;
         // Rolls in from the right, turning exactly as far as it travels.
         const into = e.seen > k * 0.13 ? 1 : 0;
         if (pull(e.rise, into, step, 46, 9.5)) busy = true;
-        const away = (1 - e.rise.now) * (size.width - slot.left + big);
+        const away = (1 - e.rise.now) * (size.width - slot.left + wide);
         x = slot.left + slot.width / 2 + away;
-        roll = -away / (big / 2);
+        roll = -away / (wide / 2);
         const still = clamp(1 - Math.abs(away) / 40);
         const jump = (time / 1.1 + 0.4) % COUNT;
         const hop = still * Math.max(0, Math.sin(Math.PI * clamp((jump - k) * 1.6)));
-        y = slot.top + slot.height / 2 - big * (0.13 * hop + 0.025 * still * Math.sin(time * 1.8 + k * 1.3));
+        y = slot.top + slot.height / 2 - wide * (0.13 * hop + 0.025 * still * Math.sin(time * 1.8 + k * 1.3));
         lean = still * Math.sin(time * 1.1 + k * 2) * 0.05;
         g.visible = e.rise.now > 0.001;
+        e.last = { x, y, big: wide };
       }
 
       // They turn towards the pointer, further the farther it is, and never so far that the logo can't be read.
-      const yaw = clamp((w.pointer.x - x) / (size.width * 0.55), -1, 1) * 0.62 + Math.sin(time * 0.9 + k) * 0.16;
+      const yaw = clamp((w.pointer.x - x) / (size.width * 0.55), -1, 1) * 0.62 + Math.sin(time * 0.9 + k) * 0.16 + facing;
       const pitch = clamp((w.pointer.y - y) / screen, -1, 1) * 0.32 + 0.1;
       if (pull(e.yaw, yaw, step, 60, 13)) busy ||= awake;
       if (pull(e.pitch, pitch, step, 60, 13)) busy ||= awake;
       if (pull(e.spin, 0, step, 26, 7)) busy = true;
-      g.position.set(x - canvas.left - size.width / 2, size.height / 2 - (y - canvas.top), 900);
+      g.position.set(x - canvas.left - size.width / 2, size.height / 2 - (y - canvas.top), 900 + k * 70);
       g.rotation.set(e.pitch.now, e.yaw.now + e.spin.now, lean + roll);
-      g.scale.setScalar(big);
+      g.scale.setScalar(wide);
     });
+    w.box.dataset.crew = s.each.map(({ body, last }) => `${body.mode}:${Math.round(last?.x ?? 0)}:${Math.round(last?.y ?? 0)}`).join(" ");
     if (busy) invalidate();
   });
 

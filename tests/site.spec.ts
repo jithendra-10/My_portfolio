@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { evidence, known, personal, skillGroups, usedElsewhere } from "../content/cv";
+import { notes } from "../content/notes";
 import { otherWork, projects } from "../content/projects";
 import { fingerprint, FINGERPRINT_FILE } from "../scripts/fingerprint.mjs";
 import { home } from "./home";
@@ -10,7 +11,7 @@ import { BLOCK_COUNT, getForm, type FormName } from "../lib/forms";
 const axe = readFileSync(createRequire(__filename).resolve("axe-core/axe.min.js"), "utf8");
 /** Words that must never reach the site. The list itself is private, so it is not in the repo. */
 const privateWords = existsSync(".private-words") ? readFileSync(".private-words", "utf8").split(/\s+/).filter(Boolean) : [];
-const pages = ["/", "/work", "/resume", ...projects.map((p) => `/work/${p.slug}`)];
+const pages = ["/", "/work", "/resume", "/notes", ...projects.map((p) => `/work/${p.slug}`), ...notes.map((n) => `/notes/${n.slug}`)];
 
 test("every form uses the same number of blocks", () => {
   for (const name of ["whole", "laptop", "envelope", ...projects.map((p) => p.slug)] as FormName[])
@@ -305,7 +306,7 @@ test("the first screen holds only the name, and it fits", async ({ page }) => {
       const texts = [...document.querySelectorAll("body :is(a, p, button, h1, h2, h3, header)")];
       return texts.filter((e) => {
         const r = e.getBoundingClientRect();
-        return r.width > 1 && r.bottom > 1 && r.top < innerHeight - 1 && !e.closest("h1");
+        return r.width > 1 && r.bottom > 1 && r.top < innerHeight - 1 && !e.closest("h1") && e.checkVisibility({ visibilityProperty: true });
       }).length;
     });
     expect(seen, `${width}x${height}: other things on the first screen`).toBe(0);
@@ -415,4 +416,34 @@ test("with reduced motion a project's screen is a plain link", async ({ browser 
   await page.locator("a[data-open=tribunal]").click();
   await expect(page).toHaveURL("/work/tribunal");
   await expect(page.locator(".opening")).toBeHidden();
+});
+
+test("the squares at the edge show where you are, take you there, and never touch the text", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1536, height: 800 });
+  await page.goto("/");
+  const guide = page.getByRole("navigation", { name: "On this page" });
+  await expect(guide).toHaveCount(0); // hidden on the name screen
+  await page.locator("#skills").evaluate((e) => e.scrollIntoView());
+  await expect(guide.locator("[aria-current]")).toHaveText("Skills");
+  await guide.getByRole("link", { name: "Contact" }).click();
+  await expect(guide.locator("[aria-current]")).toHaveText("Contact");
+  for (const width of [1472, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [left, right] = await page.evaluate(() => [document.querySelector(".guide")!.getBoundingClientRect().left, document.querySelector("#contact .shell")!.getBoundingClientRect().right]);
+    expect(left, `${width}px`).toBeGreaterThanOrEqual(right);
+  }
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await expect(guide).toHaveCount(0);
+});
+
+test("every note links to its results, and can be answered by email", async ({ page }) => {
+  await page.goto("/notes");
+  for (const n of notes) await expect(page.getByRole("link", { name: n.title })).toHaveAttribute("href", `/notes/${n.slug}`);
+  for (const n of notes) {
+    await page.goto(`/notes/${n.slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(n.title);
+    for (const s of n.sources) await expect(page.getByRole("link", { name: s.label })).toHaveAttribute("href", s.href);
+    expect(await page.getByRole("link", { name: "Reply by email" }).getAttribute("href")).toMatch(/^mailto:/);
+  }
 });

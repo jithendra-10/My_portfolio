@@ -1,4 +1,5 @@
 import { lookingFor, personal, skillGroups, summary } from "@/content/cv";
+import { notes } from "@/content/notes";
 import { otherWork, projects } from "@/content/projects";
 import { RESUME_FILE, siteUrl } from "./site";
 
@@ -12,6 +13,8 @@ export const llmsShort = () =>
     ...intro,
     "## Projects",
     projects.map((p) => link(p.name, `/work/${p.slug}`, `${p.summary} ${p.credit}.`)).join("\n"),
+    "## Notes",
+    notes.map((n) => link(n.title, `/notes/${n.slug}`, n.summary)).join("\n"),
     "## About Jithendra",
     [
       link("Resume", "/resume", "experience, hackathons, education, certificates and skills"),
@@ -53,6 +56,12 @@ export const llmsFull = () =>
       p.proof.map((x) => `- ${x.value} ${x.label} ([${x.source}](${new URL(x.href, siteUrl).href}))`).join("\n"),
       "### Limits",
       p.limits.map((t) => `- ${t}`).join("\n"),
+    ]),
+    ...notes.flatMap((n) => [
+      `## Note: ${n.title}`,
+      `${n.date}. ${n.summary}`,
+      ...n.parts.flatMap((p) => [...(p.title ? [`### ${p.title}`] : []), ...p.text]),
+      n.sources.map((s) => link(s.label, s.href)).join("\n"),
     ]),
     "## Other work",
     otherWork.map((o) => link(o.name, o.href, `${o.text} ${o.date}.${o.proof ? ` ${o.proof.text}` : ""}`)).join("\n"),

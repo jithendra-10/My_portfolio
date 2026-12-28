@@ -4,7 +4,9 @@ import tools from "./tools.json";
 type Entry = { title: string; place: string; dates?: string; note?: string; points?: string[]; /** Public page that proves it. */ href?: string };
 
 /** Shown on the home page and the CV. */
-export const lookingFor = "Looking for a full-time role from January 2027, in Hyderabad or Bengaluru.";
+export const lookingFor = "Open to AI engineering roles.";
+/** The same, said to a recruiter on the home page. */
+export const invitation = "I’m open to AI engineering roles. If your team is building AI that has to be right, let’s talk.";
 
 export const personal: {
   location: string;

@@ -836,3 +836,62 @@ body > header[data-bar] .shell {
 body > header[data-bar] .name-end {
   display: none;
 }
+
+/* The squares at the right edge. Only where there is an empty margin for them, and never on the name screen. */
+.guide {
+  display: none;
+}
+@media screen and (min-width: 92rem) {
+  .guide {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 200ms,
+      visibility 200ms;
+  }
+  .guide[data-on="true"] {
+    visibility: visible;
+    opacity: 1;
+  }
+  .guide a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.5rem;
+    color: var(--text);
+  }
+  .guide a::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 2px solid currentColor;
+    transition: scale 160ms;
+  }
+  .guide a[aria-current]::before {
+    background: currentColor;
+    scale: 1.6;
+  }
+  .guide a span {
+    position: absolute;
+    right: 100%;
+    padding: 0.15rem 0.6rem;
+    border-radius: 2px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .guide a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+}
